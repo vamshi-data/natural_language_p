@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rule-Based NLP & ELIZA — Interactive Learning Lab</title>
+<style>
+:root{
+ --bg:#f4f6fb;--panel:#fff;--ink:#172033;--muted:#64718a;--line:#dce3ef;
+ --nav:#111c32;--blue:#315fe8;--blue2:#eaf0ff;--teal:#087f70;--teal2:#e5f6f1;
+ --amber:#a9680b;--amber2:#fff4df;--purple:#7652b5;--purple2:#f1eaff;
+ --red:#b33d4b;--code:#101827;--shadow:0 8px 24px rgba(20,35,65,.06)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.58 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:#2453ce;text-decoration:none}a:hover{text-decoration:underline}
+header{background:linear-gradient(120deg,#111c32,#203c6b);color:white;padding:34px max(22px,calc((100% - 1320px)/2)) 30px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#b9cbf6;font-weight:750}
+header h1{font-size:clamp(28px,4vw,46px);line-height:1.12;margin:9px 0 12px;max-width:850px}
+header p{color:#d7e1f6;max-width:850px;margin:0;font-size:16px}
+.header-meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.header-meta span{border:1px solid #ffffff35;background:#ffffff12;border-radius:30px;padding:5px 11px;font-size:12px}
+.shell{max-width:1380px;margin:0 auto;display:grid;grid-template-columns:255px minmax(0,1fr);gap:22px;padding:22px}
+aside{position:sticky;top:14px;align-self:start;max-height:calc(100vh - 28px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:var(--shadow)}
+aside .navtitle{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:800;padding:5px 8px 10px}
+nav a{display:block;padding:8px 10px;border-radius:9px;color:#34415b;font-size:13px;margin:2px 0}
+nav a:hover,nav a.active{background:var(--blue2);color:#204ac0;text-decoration:none;font-weight:700}
+main{min-width:0}
+section{scroll-margin-top:18px;margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow);margin-bottom:16px}
+.card h2{font-size:23px;line-height:1.25;margin:0 0 12px}
+.card h3{font-size:17px;margin:20px 0 8px}
+.card h4{font-size:14px;margin:14px 0 6px}
+.lead{font-size:17px;color:#35435d;max-width:900px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.kicker{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fbfcff}
+.tile h3,.tile h4{margin:0 0 7px}
+.tile p{margin:0;color:#53617a;font-size:13px}
+.callout{border-left:4px solid var(--blue);background:var(--blue2);padding:13px 15px;border-radius:0 10px 10px 0;margin:14px 0}
+.callout.warn{border-color:var(--amber);background:var(--amber2)}
+.callout.good{border-color:var(--teal);background:var(--teal2)}
+.pill{display:inline-block;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:800;background:#edf1f8;color:#4a5872}
+.pill.blue{background:var(--blue2);color:#214bc2}.pill.green{background:var(--teal2);color:var(--teal)}.pill.gold{background:var(--amber2);color:var(--amber)}.pill.purple{background:var(--purple2);color:var(--purple)}
+.flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:14px 0}
+.flow .node{flex:1 1 130px;min-width:115px;padding:13px 10px;text-align:center;border:1px solid var(--line);border-radius:11px;background:#fbfcff}
+.node b{display:block;font-size:13px}.node span{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.arrow{align-self:center;color:#8090aa;font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
+th{background:#f5f7fb;color:#43516a;font-weight:800}
+tr:last-child td{border-bottom:0}
+code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+code{background:#f0f3f9;padding:2px 5px;border-radius:5px;font-size:.92em}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);color:#e6edf7;padding:16px;border-radius:12px;overflow:auto;font-size:12px;line-height:1.55;max-height:520px}
+button,select,input,textarea{font:inherit}
+button{border:1px solid var(--line);border-radius:9px;background:#fff;padding:9px 13px;cursor:pointer;color:#24324b}
+button:hover{filter:brightness(.97)}
+button.primary{background:var(--blue);border-color:var(--blue);color:white;font-weight:700}
+button.secondary{background:#f5f7fb}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{border:1px solid #cbd5e1;border-radius:9px;padding:10px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:80px;resize:vertical}
+label{font-size:12px;font-weight:750;color:#53617a;display:block;margin:8px 0 5px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.output{background:#f8faff;border:1px solid var(--line);border-radius:10px;padding:13px;min-height:54px;margin-top:10px}
+.chat{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px;min-height:150px;max-height:300px;overflow:auto}
+.msg{max-width:88%;padding:9px 12px;border-radius:12px;margin:8px 0;font-size:13px}
+.msg.user{margin-left:auto;background:#e6edff}.msg.bot{background:#e4f4ee}
+.step{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.stepnum{width:27px;height:27px;border-radius:50%;background:var(--blue2);color:#204bc4;font-weight:800;display:grid;place-items:center;font-size:12px}
+.step b{display:block;font-size:13px}.step p{margin:3px 0 0;color:#58657b;font-size:12px}
+.tracebox{background:#fbfcff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}
+.tag{font-size:11px;color:var(--muted)}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.tab{padding:7px 11px;font-size:12px}
+.tab.active{background:var(--blue2);border-color:#b9c9ff;color:#214bc2;font-weight:800}
+.hidden{display:none!important}
+details{border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:9px 0;background:#fcfdff}
+summary{cursor:pointer;font-weight:750;font-size:13px}
+.quizopt{display:block;border:1px solid var(--line);border-radius:9px;padding:10px;margin:7px 0;cursor:pointer;font-size:13px}
+.quizopt:hover{background:#f7f9ff}
+.feedback{padding:10px;border-radius:9px;margin-top:9px;font-size:13px}
+.feedback.ok{background:var(--teal2);color:#08695d}.feedback.no{background:var(--amber2);color:#87520b}
+pre.codefull{max-height:650px}
+footer{max-width:1380px;margin:0 auto;padding:0 22px 35px;color:var(--muted);font-size:12px}
+@media(max-width:900px){.shell{grid-template-columns:1fr;padding:14px}aside{position:relative;top:auto;max-height:none}.grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.grid,.grid3{grid-template-columns:1fr}.card{padding:16px}.flow .node{flex-basis:40%}.arrow{display:none}}
+
+/* Sentence journey visual lab */
+.journey-hero{background:linear-gradient(135deg,#101c35,#244a78);color:#fff;border-radius:15px;padding:18px;margin:16px 0}
+.journey-hero p{color:#dbe7fb;margin:6px 0}
+.journey-svg{width:100%;height:auto;display:block;background:#f7f9ff;border:1px solid var(--line);border-radius:14px;margin:14px 0}
+.journey-svg .stage{fill:#fff;stroke:#b9c8e2;stroke-width:2}
+.journey-svg .stage.active{fill:#e8efff;stroke:#315fe8;stroke-width:4}
+.journey-svg .stage.done{fill:#e5f6f1;stroke:#087f70;stroke-width:2.5}
+.journey-svg .stageText{font:700 13px system-ui;fill:#1c2b45}
+.journey-svg .stageSub{font:11px system-ui;fill:#65738c}
+.journey-svg .connector{stroke:#8b9ab3;stroke-width:2.5;fill:none;marker-end:url(#journeyArrow)}
+.journey-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.journey-controls button{min-width:100px}
+.journey-progress{height:8px;background:#e6ebf4;border-radius:20px;overflow:hidden;margin:12px 0}
+.journey-progress>div{height:100%;width:0;background:linear-gradient(90deg,#315fe8,#087f70);transition:width .25s}
+.journey-detail{border:1px solid #cbd7eb;background:#fbfcff;border-radius:13px;padding:16px;min-height:210px}
+.journey-detail h3{margin:0 0 8px}
+.journey-detail .big{font-size:17px;font-weight:800;color:#203f87;margin:8px 0}
+.token-row{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}
+.token{padding:6px 10px;border-radius:8px;background:#eaf0ff;border:1px solid #c8d7ff;font:700 13px ui-monospace,monospace}
+.token.keyword{background:#fff0d9;border-color:#efc77c;color:#87530b}
+.token.capture{background:#e4f5ed;border-color:#a9dfc4;color:#126448}
+.journey-split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rule-card{border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff}
+.rule-card.selected{border:2px solid #315fe8;background:#f2f6ff}
+.rule-card .rank{float:right;font-size:11px;font-weight:800;color:#80520a;background:#fff1d8;padding:3px 7px;border-radius:20px}
+.response-stage{background:#e6f6ef;border:1px solid #a9ddc4;border-radius:12px;padding:15px;font-size:18px;font-weight:800;color:#125b43}
+@media(max-width:760px){.journey-split{grid-template-columns:1fr}.journey-svg{min-height:160px}}
+
+
+/* Historical archive gallery */
+.archive-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+.archive-card{overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.archive-card img{display:block;width:100%;height:250px;object-fit:cover;background:#e9edf4}
+.archive-card .archive-caption{padding:13px 15px}
+.archive-caption b{display:block;font-size:15px;margin-bottom:4px}
+.archive-caption p{font-size:13px;color:var(--muted);margin:4px 0}
+.archive-caption a{font-weight:700;font-size:12px}
+.archive-wide{grid-column:1/-1}
+.archive-wide img{height:auto;max-height:450px;object-fit:contain;background:#111827}
+.archive-note{border-left:4px solid var(--teal);background:var(--teal2);padding:12px 15px;border-radius:0 10px 10px 0;margin:14px 0}
+@media(max-width:760px){.archive-gallery{grid-template-columns:1fr}.archive-card img{height:auto;max-height:330px;object-fit:contain}}
+
+
+/* Subject foundations, knowledge representations and prototype lab */
+.foundation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.foundation-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px}
+.foundation-card h3{margin:0 0 6px}
+.foundation-card p{margin:4px 0;color:var(--muted);font-size:14px}
+.knowledge-flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:18px 0}
+.knowledge-flow .kf{background:#eef3ff;border:1px solid #cad7f5;border-radius:10px;padding:12px 8px;text-align:center;font-size:12px;font-weight:750}
+.knowledge-flow .kf b{display:block;font-size:15px;color:#244a9c;margin-bottom:4px}
+.model-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+.model-table th,.model-table td{padding:10px;border:1px solid var(--line);text-align:left;vertical-align:top}
+.model-table th{background:#eef2fa}
+.proto-box{border:1px solid #cbd7eb;border-radius:14px;background:#fbfcff;padding:16px;margin:14px 0}
+.proto-output{background:#101827;color:#dce8ff;border-radius:10px;padding:13px;font:13px/1.55 ui-monospace,monospace;white-space:pre-wrap;min-height:72px;margin-top:10px}
+.proto-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.proto-controls input,.proto-controls select{padding:10px;border:1px solid #cbd5e1;border-radius:8px;min-width:170px;flex:1}
+.proto-label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:800}
+.rule-pill{display:inline-block;padding:4px 8px;margin:3px;background:#eaf0ff;border:1px solid #c8d7ff;border-radius:7px;font:12px ui-monospace,monospace}
+@media(max-width:760px){.foundation-grid{grid-template-columns:1fr}.knowledge-flow{grid-template-columns:1fr 1fr}.model-table{font-size:12px}}
+
+
+/* Deeper linguistic-analysis teaching module */
+.linglab{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fbfcff;margin:14px 0}
+.linglab .result{background:#101827;color:#e5edff;border-radius:10px;padding:14px;margin-top:10px;white-space:pre-wrap;font:13px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+.tagchip{display:inline-block;padding:5px 8px;border-radius:8px;background:#eaf0ff;border:1px solid #c8d7ff;margin:3px;font:12px ui-monospace,monospace}
+.tree{font:13px/1.55 ui-monospace,monospace;background:#101827;color:#e5edff;padding:15px;border-radius:10px;white-space:pre;overflow:auto}
+.stagegrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.stagegrid .stagebox{border:1px solid var(--line);border-radius:10px;background:#fff;padding:11px;text-align:center;font-size:12px}
+.stagebox b{display:block;color:#244a9c;font-size:14px;margin-bottom:4px}
+@media(max-width:760px){.stagegrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Extended linguistic concepts: diagrams, fact cards and classroom memes */
+.stack-graphic{display:flex;flex-direction:column;gap:7px;margin:16px 0}
+.stack-layer{padding:12px 16px;border-radius:10px;border:1px solid #cbd7eb;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.stack-layer b{min-width:210px}.stack-layer span{color:#53617a;font-size:13px}
+.stack-layer.l1{background:#f1eaff}.stack-layer.l2{background:#eaf0ff}.stack-layer.l3{background:#e5f6f1}.stack-layer.l4{background:#fff4df}.stack-layer.l5{background:#f4f6fb}
+.diagram-card{border:1px solid var(--line);background:#fbfcff;border-radius:14px;padding:12px;margin:14px 0}
+.diagram-card svg{width:100%;height:auto;display:block}
+.caption{font-size:12px;color:var(--muted);text-align:center;margin-top:6px}
+.fact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.fact{border:1px solid var(--line);border-radius:12px;background:#fbfcff;padding:15px}
+.fact-number{display:inline-grid;place-items:center;background:#eaf0ff;color:#244a9c;border-radius:8px;width:30px;height:26px;font-size:11px;font-weight:900;margin-bottom:8px}
+.fact b{display:block;margin-bottom:5px}.fact p{margin:0;color:#53617a;font-size:13px}
+.meme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.meme{border:2px solid #26334b;border-radius:12px;overflow:hidden;background:#fff;text-align:center;box-shadow:0 5px 14px rgba(20,35,65,.08)}
+.meme-top{background:#172033;color:#fff;font-size:11px;font-weight:900;letter-spacing:.04em;padding:10px;min-height:48px;display:grid;place-items:center}
+.meme-emoji{font-size:42px;padding:15px 5px;background:linear-gradient(135deg,#f0f4ff,#fff8e8)}
+.meme-bottom{padding:12px;font-size:13px;line-height:1.45}
+@media(max-width:760px){.stack-layer{display:block}.stack-layer b{display:block;margin-bottom:4px}.fact-grid,.meme-grid{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">Interactive NLP teaching resource</div>
+ <h1>From Rules to ELIZA</h1>
+ <p>A classroom laboratory on rule-based Natural Language Processing: linguistic rules, regular expressions, finite-state ideas, grammar, pattern matching, and the internal working of the historic ELIZA chatbot.</p>
+ <div class="header-meta"><span>Beginner → Intermediate</span><span>Concepts + deep linguistic examples + interactive prototypes</span><span>Standalone HTML</span><span>Python companion included</span></div>
+</header>
+
+<div class="shell">
+<aside>
+ <div class="navtitle">Learning path</div>
+ <nav id="nav">
+  <a href="#start" class="active">1. Start here</a>
+  <a href="#rule-nlp">2. What is rule-based NLP?</a>
+  <a href="#subject-knowledge">Subject foundations & knowledge models</a>
+  <a href="#linguistic">3. Linguistic knowledge</a>
+  <a href="#regex">4. Regex & pattern matching</a>
+  <a href="#automata">5. Finite-state automata</a>
+  <a href="#grammar">6. CFG & parsing</a>
+  <a href="#linguistic-analysis-lab">Deep linguistic analysis</a>
+  <a href="#advanced-linguistic-toolkit">Advanced concepts, facts & memes</a>
+  <a href="#pipeline">7. Rule-based NLP pipeline</a>
+  <a href="#linguistic-analysis-lab">POS tagging, parsing & semantics (deep lab)</a>
+  <a href="#applications">8. Early applications</a>
+  <a href="#eliza-history">9. ELIZA: history</a>
+  <a href="#computation-model">ELIZA computation model &amp; execution</a>
+  <a href="#eliza-engine">10. ELIZA internal engine</a>
+  <a href="#eliza-lab">11. Run the ELIZA lab</a>
+  <a href="#sentence-journey">12. Follow one sentence through ELIZA</a>
+  <a href="#compare">13. Compare approaches</a>
+  <a href="#python">14. Python source study</a>
+  <a href="#activities">15. Student activities</a>
+  <a href="#references">16. References</a>
+ </nav>
+</aside>
+
+<main>
+<section id="start">
+ <div class="card">
+  <div class="kicker">Lesson overview</div>
+  <h2>Why study rule-based NLP before modern AI?</h2>
+  <p class="lead">Before systems learned language patterns from huge datasets, many NLP systems relied on rules written by linguists and programmers. They used dictionaries, grammar, regular expressions, finite-state machines, and hand-designed dialogue strategies.</p>
+  <div class="callout good"><b>Central idea:</b> A rule-based NLP system does not discover its language rules by training on examples. Humans define the rules, and the program applies them to new input.</div>
+  <div class="grid3">
+   <div class="tile"><span class="pill blue">Knowledge</span><h3>Human-written rules</h3><p>Grammar, word lists, patterns, exceptions and response templates.</p></div>
+   <div class="tile"><span class="pill green">Execution</span><h3>Deterministic logic</h3><p>Input is checked against rules; the selected rule determines the output.</p></div>
+   <div class="tile"><span class="pill gold">Limitation</span><h3>Coverage matters</h3><p>Unseen phrasing, ambiguity and exceptions require additional rules.</p></div>
+  </div>
+  <h3>Learning route</h3>
+  <div class="flow">
+   <div class="node"><b>Words</b><span>Tokenization & morphology</span></div><div class="arrow">→</div>
+   <div class="node"><b>Patterns</b><span>Regex & automata</span></div><div class="arrow">→</div>
+   <div class="node"><b>Grammar</b><span>CFG & parsing</span></div><div class="arrow">→</div>
+   <div class="node"><b>Conversation</b><span>ELIZA</span></div>
+  </div>
+ </div>
+</section>
+
+<section id="rule-nlp">
+ <div class="card">
+  <div class="kicker">Module 1</div><h2>What is rule-based NLP?</h2>
+  <p>Rule-based NLP is an approach in which people explicitly encode linguistic knowledge and decision logic. The system applies those rules to text rather than learning the rules' parameters from a training corpus.</p>
+  <h3>Simple example: plural formation</h3>
+  <div class="grid">
+   <div class="tile"><h4>Rule</h4><p>If a regular noun ends in a consonant + <code>y</code>, replace <code>y</code> with <code>ies</code>.</p><p><code>city → cities</code></p></div>
+   <div class="tile"><h4>Exception</h4><p>Not every word follows that rule. A system needs exceptions or additional rules.</p><p><code>boy → boys</code></p></div>
+  </div>
+  <h3>Interactive rule tester</h3>
+  <p class="muted">Enter a noun and see a small hand-written pluralization rule set in action. This is a teaching example, not a complete English morphology engine.</p>
+  <div class="row"><div><label for="noun">Singular noun</label><input id="noun" value="city"></div><div style="flex:0 0 auto;align-self:end"><button class="primary" id="pluralBtn">Apply rules</button></div></div>
+  <div class="output" id="pluralOut">Result will appear here.</div>
+  <h3>Rule-based vs data-driven NLP</h3>
+  <table><tr><th>Dimension</th><th>Rule-based approach</th><th>Statistical / neural approach</th></tr>
+   <tr><td>Where knowledge comes from</td><td>Explicitly authored grammar, lexicons and patterns.</td><td>Patterns and parameters learned from training data.</td></tr>
+   <tr><td>How output is selected</td><td>Rule matching, priority and programmed logic.</td><td>Probability scores or learned model computations.</td></tr>
+   <tr><td>Explainability</td><td>Often easy to trace to a rule.</td><td>Can be harder to explain at the individual decision level.</td></tr>
+   <tr><td>Coverage</td><td>Depends on how many rules and exceptions are written.</td><td>Depends on data, model capacity and generalization.</td></tr>
+   <tr><td>Best suited for</td><td>Constrained domains, explicit formats, controlled language, legacy systems.</td><td>Broad variation, ambiguity and flexible language tasks.</td></tr>
+  </table>
+  <div class="callout warn"><b>Important:</b> Rule-based NLP did not disappear. Rules are still useful in tokenization, normalization, validation, domain-specific extraction, safety filters and hybrid NLP systems.</div>
+ </div>
+</section>
+
+<section id="linguistic">
+ <div class="card">
+  <div class="kicker">Module 2</div><h2>What kinds of linguistic rules are used?</h2>
+  <p>Rule-based NLP encodes knowledge at different levels of language. Students should distinguish word-level rules from sentence-level rules.</p>
+  <div class="grid">
+   <div class="tile"><span class="pill blue">Morphology</span><h3>Word structure</h3><p>Prefixes, suffixes, roots, inflections and derivation.</p><p><code>un + happy + ness → unhappiness</code></p></div>
+   <div class="tile"><span class="pill green">Lexicon</span><h3>Word lists</h3><p>Known words, categories, irregular forms, synonyms and domain terms.</p><p><code>am, is, are → forms of BE</code></p></div>
+   <div class="tile"><span class="pill gold">Syntax</span><h3>Sentence structure</h3><p>Rules describing how words form phrases and sentences.</p><p><code>S → NP VP</code></p></div>
+   <div class="tile"><span class="pill purple">Semantics</span><h3>Meaning constraints</h3><p>Hand-authored patterns that restrict or interpret combinations.</p><p>Example: a date must be a valid calendar date.</p></div>
+  </div>
+  <h3>Example: morphology + POS + syntax</h3>
+  <table><tr><th>Stage</th><th>Input / result</th><th>Question answered</th></tr>
+   <tr><td>Morphological processing</td><td><code>playing → play + ing</code></td><td>How is the word formed?</td></tr>
+   <tr><td>POS tagging</td><td><code>playing/VBG</code></td><td>What grammatical category does it have here?</td></tr>
+   <tr><td>Syntactic processing</td><td><code>NP + VP</code></td><td>How are words grouped and related?</td></tr>
+  </table>
+  <div class="callout"><b>Teaching distinction:</b> POS tagging is a task. A rule-based tagger is one way to perform it. HMM, CRF, BiLSTM and Transformer models are alternative ways to perform the same or related sequence-labelling tasks.</div>
+ </div>
+</section>
+
+<section id="regex">
+ <div class="card">
+  <div class="kicker">Module 3</div><h2>Regular expressions: describe text patterns</h2>
+  <p>Regular expressions (regex) are compact notations for describing character or token patterns. In rule-based NLP they are useful for recognizing dates, numbers, email-like strings, word endings and simple input patterns.</p>
+  <div class="grid">
+   <div class="tile"><h4>Useful symbols</h4><table><tr><td><code>^</code></td><td>Beginning of text</td></tr><tr><td><code>$</code></td><td>End of text</td></tr><tr><td><code>\d</code></td><td>Digit</td></tr><tr><td><code>\w</code></td><td>Word character</td></tr><tr><td><code>*</code></td><td>Zero or more repetitions</td></tr><tr><td><code>+</code></td><td>One or more repetitions</td></tr><tr><td><code>(...)</code></td><td>Capture a group</td></tr><tr><td><code>\b</code></td><td>Word boundary</td></tr></table></div>
+   <div class="tile"><h4>Example patterns</h4><p><code>\bcat\b</code> matches the whole word “cat”.</p><p><code>\d{2}/\d{2}/\d{4}</code> matches a date-shaped string.</p><p><code>^I am (.*)$</code> captures text after “I am”.</p><p class="muted small">A regex can match a date-shaped string without proving that it is a valid date.</p></div>
+  </div>
+  <h3>Try a regex rule</h3>
+  <label for="regexPattern">Pattern (JavaScript regular expression)</label><input id="regexPattern" value="^I am (.*)$">
+  <label for="regexText">Input sentence</label><input id="regexText" value="I am feeling happy">
+  <div class="row"><button class="primary" id="regexBtn">Test pattern</button><button id="regexExamples">Load ELIZA pattern</button></div>
+  <div class="output" id="regexOut">Pattern result will appear here.</div>
+  <div class="callout warn"><b>ELIZA connection:</b> ELIZA-style decomposition rules resemble pattern matching, but the original script's decomposition notation is not simply the same thing as a modern Python or JavaScript regex. Our Python teaching port translates a subset of the script notation into Python matching logic.</div>
+ </div>
+</section>
+
+<section id="automata">
+ <div class="card">
+  <div class="kicker">Module 4</div><h2>Finite-state automata: recognize patterns step by step</h2>
+  <p>A finite-state automaton (FSA) is a machine with a finite number of states and transitions. It reads input symbols and changes state according to transition rules. It can accept or reject strings belonging to a regular language.</p>
+  <h3>Example: recognize the exact word “cat”</h3>
+  <div class="flow">
+   <div class="node"><b>q₀</b><span>start</span></div><div class="arrow">— c →</div>
+   <div class="node"><b>q₁</b><span>read c</span></div><div class="arrow">— a →</div>
+   <div class="node"><b>q₂</b><span>read ca</span></div><div class="arrow">— t →</div>
+   <div class="node" style="border-color:#8bcdbd;background:#e7f7f1"><b>q₃</b><span>accept</span></div>
+  </div>
+  <div class="grid">
+   <div><label for="fsaInput">Try an input</label><input id="fsaInput" value="cat"><button class="primary" id="fsaBtn" style="margin-top:8px">Run automaton</button></div>
+   <div class="output" id="fsaOut">State trace will appear here.</div>
+  </div>
+  <p class="muted small">This is a simple deterministic finite automaton for the exact lowercase string “cat”. Real tokenization and NLP systems use more complex patterns and often combine automata with dictionaries and other rules.</p>
+  <h3>Regex and finite automata</h3>
+  <p>Regular expressions and finite automata describe the same broad class of regular languages. Regex is a convenient notation; an automaton makes the recognition process explicit as states and transitions.</p>
+ </div>
+</section>
+
+<section id="grammar">
+ <div class="card">
+  <div class="kicker">Module 5</div><h2>Context-Free Grammar (CFG) and syntactic parsing</h2>
+  <p>A CFG describes how grammatical units can be built from other units. A parser uses grammar rules to determine whether a sentence can be generated by the grammar and how its structure can be represented.</p>
+  <h3>A small grammar</h3>
+  <pre>S  → NP VP
+NP → DT NN
+VP → VBZ NP
+DT → the | an
+NN → boy | apple
+VBZ → eats</pre>
+  <h3>Try parsing a sentence</h3>
+  <label for="cfgInput">Sentence</label><input id="cfgInput" value="the boy eats an apple">
+  <button class="primary" id="cfgBtn" style="margin-top:8px">Check this grammar</button>
+  <div class="output" id="cfgOut">Parse result will appear here.</div>
+  <h3>Constituency vs dependency</h3>
+  <table><tr><th>Constituency parsing</th><th>Dependency parsing</th></tr>
+   <tr><td>Groups words into phrases such as NP and VP.</td><td>Connects words through grammatical relations such as subject, object and modifier.</td></tr>
+   <tr><td>Often shown as a phrase-structure tree.</td><td>Often shown as directed links between words.</td></tr>
+  </table>
+  <div class="callout"><b>ELIZA distinction:</b> ELIZA's DOCTOR script does not perform a full CFG parse of the user's sentence. It uses keyword recognition and script-defined decomposition patterns to select conversational responses.</div>
+ </div>
+</section>
+
+
+<section id="subject-knowledge">
+ <div class="card">
+  <div class="kicker">Subject foundations · Knowledge engineering · Models · Hands-on prototypes</div>
+  <h2>What is NLP, what knowledge does it need, and how do rule-based models use it?</h2>
+  <p class="lead">Natural Language Processing (NLP) is the area of computer science and AI that develops systems to process, analyze, interpret, and generate human language. Rule-based NLP is one foundational approach: people encode linguistic knowledge as explicit facts, patterns, grammars, and procedures.</p>
+
+  <h3>1. Understand the subject: what problems does NLP solve?</h3>
+  <div class="foundation-grid">
+   <div class="foundation-card"><h3>Language understanding</h3><p>Convert text into useful structure: words, lemmas, grammatical categories, phrase structure, entities, relations, and meaning.</p><div class="rule-pill">tokenization</div><div class="rule-pill">POS tagging</div><div class="rule-pill">parsing</div><div class="rule-pill">NER</div></div>
+   <div class="foundation-card"><h3>Language generation</h3><p>Produce language from structured information using templates, grammar rules, or generation models.</p><div class="rule-pill">dialogue</div><div class="rule-pill">NLG</div><div class="rule-pill">templates</div></div>
+   <div class="foundation-card"><h3>Language transformation</h3><p>Transform one representation into another, such as spelling correction, transliteration, summarization, or translation.</p><div class="rule-pill">normalization</div><div class="rule-pill">translation</div><div class="rule-pill">correction</div></div>
+   <div class="foundation-card"><h3>Language search and extraction</h3><p>Find relevant text and extract facts, names, dates, events, or relations from documents.</p><div class="rule-pill">information retrieval</div><div class="rule-pill">information extraction</div></div>
+  </div>
+
+  <h3>2. What is “knowledge” in rule-based NLP?</h3>
+  <p>A rule-based system does not begin by learning all language patterns from millions of examples. Its developer supplies knowledge explicitly. Different kinds of linguistic knowledge solve different problems.</p>
+  <div class="knowledge-flow">
+   <div class="kf"><b>Lexical</b>Word facts<br>lemma, POS, features</div>
+   <div class="kf"><b>Morphological</b>Word formation<br>prefix, suffix, inflection</div>
+   <div class="kf"><b>Syntactic</b>Sentence structure<br>CFG, agreement</div>
+   <div class="kf"><b>Semantic</b>Meaning<br>roles, categories</div>
+   <div class="kf"><b>Pragmatic</b>Context/use<br>speaker intention</div>
+  </div>
+  <table class="model-table">
+   <thead><tr><th>Knowledge type</th><th>What is stored</th><th>Example rule or resource</th><th>Typical task</th></tr></thead>
+   <tbody>
+    <tr><td><b>Lexicon</b></td><td>Word, lemma, part of speech, grammatical features</td><td><code>children → child, NOUN, plural</code></td><td>Lookup, tagging</td></tr>
+    <tr><td><b>Morphology</b></td><td>How stems and affixes form word variants</td><td><code>cat + -s → cats</code></td><td>Stemming, lemmatization, analysis</td></tr>
+    <tr><td><b>Orthographic / regex</b></td><td>Character-level patterns</td><td><code>[0-9]{4}</code> matches a four-digit year</td><td>Tokenization, validation, extraction</td></tr>
+    <tr><td><b>Finite-state knowledge</b></td><td>Allowed sequences of symbols or morphemes</td><td>Finite-state automaton / transducer</td><td>Word recognition, morphology</td></tr>
+    <tr><td><b>Syntax / grammar</b></td><td>Rules for combining words into phrases and sentences</td><td><code>S → NP VP</code>; <code>NP → Det N</code></td><td>Parsing, grammar checking</td></tr>
+    <tr><td><b>Semantic knowledge</b></td><td>Word senses, types, relations, selection constraints</td><td><code>eat(agent: animate, object: food)</code></td><td>Interpretation, QA</td></tr>
+    <tr><td><b>Discourse / pragmatics</b></td><td>Coreference, conversational context, speech acts</td><td>“Ravi bought a book. He read it.”</td><td>Dialogue, reference resolution</td></tr>
+   </tbody>
+  </table>
+
+  <h3>3. How does knowledge become a rule-based model?</h3>
+  <p>A <b>model</b> here is not necessarily a neural network. It can be a formal representation plus an algorithm that applies it.</p>
+  <div class="knowledge-flow">
+   <div class="kf"><b>Knowledge</b>linguistic facts</div>
+   <div class="kf"><b>Representation</b>rules, lexicon, grammar</div>
+   <div class="kf"><b>Engine</b>matcher / parser</div>
+   <div class="kf"><b>Decision</b>selected analysis</div>
+   <div class="kf"><b>Output</b>label / tree / text</div>
+  </div>
+  <table class="model-table">
+   <thead><tr><th>Rule-based model family</th><th>Core idea</th><th>Example output</th></tr></thead>
+   <tbody>
+    <tr><td><b>Regular-expression model</b></td><td>Match character patterns</td><td>Recognize dates, email-like strings, tokens</td></tr>
+    <tr><td><b>Finite-state automaton (FSA)</b></td><td>Accept or reject symbol sequences through states</td><td>“Does this string fit the allowed pattern?”</td></tr>
+    <tr><td><b>Finite-state transducer (FST)</b></td><td>Map one sequence to another</td><td><code>cats ↔ cat + PL</code></td></tr>
+    <tr><td><b>Context-free grammar (CFG)</b></td><td>Generate or analyze hierarchical phrase structure</td><td>Parse tree: S → NP VP</td></tr>
+    <tr><td><b>Rule-based tagger / parser</b></td><td>Apply lexical and contextual conditions</td><td><code>book/NOUN</code> vs <code>book/VERB</code></td></tr>
+    <tr><td><b>Expert / knowledge-based system</b></td><td>Facts + IF–THEN rules + inference strategy</td><td>Diagnosis, classification, constrained QA</td></tr>
+    <tr><td><b>Pattern-response dialogue model</b></td><td>Keyword priorities + decomposition + response templates</td><td>ELIZA-style reply</td></tr>
+    <tr><td><b>Transfer-based MT model</b></td><td>Analyze source, apply transfer rules, generate target</td><td>Source-language structure → target-language structure</td></tr>
+   </tbody>
+  </table>
+
+  <div class="callout">
+   <b>Do not confuse the model with the knowledge.</b> A CFG is a formal grammar representation; a parser is the procedure that uses the grammar to analyze a sentence. A lexicon stores word information; a tagger uses the lexicon and rules to assign tags. ELIZA's DOCTOR script contains dialogue knowledge; the ELIZA engine applies its matching and response procedures.
+  </div>
+
+  <h3>4. Prototype A: a tiny morphology knowledge base</h3>
+  <p>Try a word and see how explicitly written rules analyze or transform it. This is a miniature teaching prototype, not a complete English morphological analyzer.</p>
+  <div class="proto-box">
+   <div class="proto-label">Input word</div>
+   <div class="proto-controls"><input id="morphInput" value="cats" aria-label="Word to analyze"><button class="primary" id="morphRun">Analyze word</button></div>
+   <div class="proto-output" id="morphOutput">Waiting for a word…</div>
+   <p class="tag">Rules demonstrated: plural -s, -es, consonant + y → -ies, and irregular forms such as children and mice.</p>
+  </div>
+
+  <h3>5. Prototype B: a miniature CFG parser</h3>
+  <p>Enter a simple sentence. The prototype checks a small grammar and displays the phrase structure. It also shows why a sentence outside the grammar cannot be parsed by this grammar.</p>
+  <div class="proto-box">
+   <div class="proto-label">Try a sentence</div>
+   <div class="proto-controls"><input id="cfgInputProto" value="the student reads a book" aria-label="Sentence for CFG parser"><button class="primary" id="cfgRun">Parse sentence</button></div>
+   <div class="proto-output" id="cfgOutput">Grammar: S → NP VP; NP → Det N; VP → V NP | V; Det → the | a; N → student | book; V → reads | sleeps.</div>
+   <p class="tag">This is a tiny deterministic grammar demonstration, not a general-purpose parser.</p>
+  </div>
+
+  <h3>6. Prototype C: rule-based grammar checker</h3>
+  <p>See how a hand-written agreement rule can flag a sentence. It does not understand every grammatical construction; it checks only the patterns listed.</p>
+  <div class="proto-box">
+   <div class="proto-label">Enter a sentence</div>
+   <div class="proto-controls"><input id="agreeInput" value="These student is happy" aria-label="Sentence for agreement checker"><button class="primary" id="agreeRun">Check rules</button></div>
+   <div class="proto-output" id="agreeOutput">Waiting for a sentence…</div>
+   <p class="tag">Rules: plural demonstrative + singular noun mismatch; plural subject + singular auxiliary mismatch; singular subject + plural auxiliary mismatch.</p>
+  </div>
+
+  <h3>7. Where does ELIZA fit?</h3>
+  <p>ELIZA is a pattern-response dialogue program. It does not use a full CFG parser to understand every sentence. Its DOCTOR script uses prioritized keywords, decomposition patterns, reassembly templates, and fallback responses. That makes it one specific rule-based NLP model—not a representative of every rule-based NLP technique.</p>
+ </div>
+</section>
+
+<section id="pipeline">
+ <div class="card">
+  <div class="kicker">Module 6</div><h2>A rule-based NLP pipeline</h2>
+  <p>A complete rule-based application can combine multiple linguistic components. The pipeline below is a teaching architecture; not every application needs every stage.</p>
+  <div class="flow">
+   <div class="node"><b>Raw text</b><span>Input sentence</span></div><div class="arrow">→</div>
+   <div class="node"><b>Normalization</b><span>Case, punctuation</span></div><div class="arrow">→</div>
+   <div class="node"><b>Tokenization</b><span>Split into tokens</span></div><div class="arrow">→</div>
+   <div class="node"><b>Morphology</b><span>Word structure</span></div>
+  </div>
+  <div class="flow">
+   <div class="node"><b>Lexicon / POS</b><span>Word classes</span></div><div class="arrow">→</div>
+   <div class="node"><b>Syntax</b><span>CFG / parsing</span></div><div class="arrow">→</div>
+   <div class="node"><b>Semantic rules</b><span>Interpretation</span></div><div class="arrow">→</div>
+   <div class="node"><b>Application</b><span>Answer / action</span></div>
+  </div>
+  <div class="callout good">A rule-based chatbot may use only a subset: normalization → keyword detection → pattern matching → response template. ELIZA is a famous example of this narrower design.</div>
+ </div>
+</section>
+
+<section id="linguistic-analysis-lab">
+ <div class="card">
+  <div class="kicker">Deep lesson · Linguistic computation</div>
+  <h2>How a rule-based system analyses a sentence: POS → CFG parser → semantics</h2>
+  <p class="lead">These are separate computational tasks. A POS tagger labels words, a syntactic parser builds structure from those labels using grammar rules, and a semantic analyser checks or interprets the resulting structure. They can be connected in one pipeline, but none of them is automatically performed by ELIZA.</p>
+  <div class="callout good"><b>Teaching sentence:</b> “The student reads a book.” We will pass the same sentence through each computational component and inspect what changes at every stage.</div>
+  <div class="stagegrid">
+   <div class="stagebox"><b>1 · POS tagger</b>What grammatical category is each word?</div>
+   <div class="stagebox"><b>2 · CFG parser</b>How do the words form phrases?</div>
+   <div class="stagebox"><b>3 · Semantic analysis</b>Who does what to whom? Does it make sense?</div>
+   <div class="stagebox"><b>4 · Application</b>Use the structured result for a task.</div>
+  </div>
+
+  <h3>1. Part-of-speech (POS) tagging: assigning grammatical labels</h3>
+  <p>POS tagging assigns a grammatical category to each token in its sentence context. A lexicon may say that <code>book</code> can be a noun or a verb. A contextual rule helps decide which role it has in this sentence.</p>
+  <div class="grid">
+   <div class="tile"><h4>Lexicon (stored word knowledge)</h4><p><code>the → DET</code>, <code>student → NOUN</code>, <code>reads → VERB</code>, <code>book → NOUN / VERB</code>.</p></div>
+   <div class="tile"><h4>Contextual rules (decision logic)</h4><p>After a determiner, a noun is expected: <code>the + book → book/NOUN</code>. After a subject and before a determiner, a verb may be expected: <code>I book a room → book/VERB</code>.</p></div>
+  </div>
+  <h4>Worked examples: the same word, different POS</h4>
+  <table><tr><th>Sentence</th><th>Target word</th><th>POS</th><th>Why?</th></tr>
+   <tr><td>The <b>book</b> is interesting.</td><td>book</td><td><code>NN</code> noun</td><td>It follows a determiner and acts as the subject.</td></tr>
+   <tr><td>I <b>book</b> a ticket.</td><td>book</td><td><code>VB</code> verb</td><td>It follows the subject pronoun and takes an object.</td></tr>
+   <tr><td>They <b>watch</b> television.</td><td>watch</td><td><code>VB</code> verb</td><td>It is the action performed by “they”.</td></tr>
+   <tr><td>The <b>watch</b> is expensive.</td><td>watch</td><td><code>NN</code> noun</td><td>It follows “the” and names an object.</td></tr>
+  </table>
+  <div class="linglab">
+   <b>Interactive rule-based POS tagger</b>
+   <label for="posInput">Enter a sentence</label>
+   <input id="posInput" value="I book a ticket" />
+   <div class="row" style="margin-top:8px"><button class="primary" id="posRun">Tag the sentence</button><button id="posExample1">The book is interesting</button><button id="posExample2">I book a ticket</button></div>
+   <div id="posOutput" class="result">POS tags will appear here.</div>
+   <p class="tag">This miniature tagger uses a small lexicon and hand-written context rules. It is not a general English tagger; unknown words and complex ambiguity need more rules.</p>
+  </div>
+  <div class="callout warn"><b>Important distinction:</b> POS tagging does not build the full sentence tree. It labels individual tokens. The parser uses those labels (and the grammar) to build a hierarchical structure.</div>
+
+  <h3>2. Context-Free Grammar (CFG): representing sentence structure</h3>
+  <p>A CFG is a set of production rules. A production says how a grammatical category can expand into smaller categories. The grammar is the knowledge representation; the parser is the algorithm that searches for a sequence of rule applications that covers the input.</p>
+  <pre>S  → NP VP
+NP → DET N | PRON
+VP → V NP | V
+DET → the | a
+N  → student | students | book | books | apple | apples
+PRON → I | you | they
+V  → read | reads | eat | eats | book</pre>
+  <p>For “The student reads a book”, the parser attempts <code>S → NP VP</code>. It first recognises <code>the student</code> as an NP, then recognises <code>reads a book</code> as a VP. Both pieces together cover the complete sentence, so the sentence is accepted by this grammar.</p>
+  <div class="grid">
+   <div class="tile"><h4>Constituency tree</h4><p>Shows nested phrases: sentence → noun phrase + verb phrase → determiner + noun, verb + noun phrase.</p></div>
+   <div class="tile"><h4>What the parser computes</h4><p>It checks categories and word order, follows grammar productions, and returns a tree (or reports that no parse was found).</p></div>
+  </div>
+  <div class="linglab">
+   <b>Interactive miniature CFG parser</b>
+   <label for="cfgDeepInput">Try a sentence</label>
+   <input id="cfgDeepInput" value="The student reads a book" />
+   <div class="row" style="margin-top:8px"><button class="primary" id="cfgDeepRun">Parse with CFG</button><button id="cfgDeepValid">The students eat apples</button><button id="cfgDeepInvalid">Student the reads book a</button></div>
+   <div id="cfgDeepOutput" class="result">The parse tree will appear here.</div>
+   <p class="tag">The prototype uses a deliberately small grammar and a simple top-down parser. Real parsers handle larger grammars, ambiguity, agreement features and many competing analyses.</p>
+  </div>
+
+  <h3>3. Syntactic parsing: from POS tags to a tree</h3>
+  <p>Parsing is not just checking whether every word is known. It establishes how words combine. For example, in “The student reads a book”, the parser groups “The student” as the subject NP and “reads a book” as the VP. Within the VP, “a book” is the object NP.</p>
+  <div class="tree">                 S
+               /   \
+             NP     VP
+            / \    /  \
+          DET  N  V    NP
+           |   |  |   /  \
+          The student reads DET  N
+                         |   |
+                         a  book</div>
+  <h4>Syntax can distinguish structure, not guarantee truth</h4>
+  <table><tr><th>Sentence</th><th>CFG result</th><th>Reason</th></tr>
+   <tr><td>The student reads a book.</td><td><span class="pill green">Parses</span></td><td>Fits NP + VP and the required word order.</td></tr>
+   <tr><td>The students eat apples.</td><td><span class="pill green">Parses</span></td><td>Fits the same phrase pattern with plural nouns and verb.</td></tr>
+   <tr><td>Student the reads book a.</td><td><span class="pill gold">No parse</span></td><td>The sequence does not match the grammar's phrase order.</td></tr>
+  </table>
+  <div class="callout"><b>CFG vs parser:</b> CFG = the written grammar (rules). Parser = the computation that applies those rules to a sentence and builds a parse tree. A grammar does not parse by itself.</div>
+
+  <h3>4. Semantic analysis: interpreting the structure</h3>
+  <p>After syntax, a semantic component can assign meaning-related information to the structure. A simple rule-based semantic analyser may identify predicate–argument roles (who performs an action, what is affected), use a lexicon of semantic classes, and check selectional restrictions.</p>
+  <div class="grid">
+   <div class="tile"><h4>Semantic roles</h4><p><b>Agent:</b> the participant doing the action.</p><p><b>Predicate:</b> the action or relation.</p><p><b>Theme / Patient:</b> the participant affected or acted upon.</p></div>
+   <div class="tile"><h4>Selectional restrictions</h4><p>A simple rule may expect the agent of <code>eat</code> to be animate and its object to be edible. These are useful constraints, not universal truths.</p></div>
+  </div>
+  <h4>Compare syntax and semantics</h4>
+  <table><tr><th>Sentence</th><th>Syntax</th><th>Semantic check</th></tr>
+   <tr><td>The boy eats an apple.</td><td>Valid NP + VP structure</td><td>Compatible: boy is animate; apple is food.</td></tr>
+   <tr><td>The stone eats an apple.</td><td>Valid NP + VP structure</td><td>Selectional warning: “stone” is not normally animate.</td></tr>
+   <tr><td>The boy eats a stone.</td><td>Valid NP + VP structure</td><td>Selectional warning: “stone” is not normally edible.</td></tr>
+   <tr><td>Colorless green ideas sleep furiously.</td><td>Can be syntactically well-formed</td><td>Semantically unusual; grammar alone cannot resolve meaning.</td></tr>
+  </table>
+  <div class="callout warn"><b>Do not overclaim:</b> Semantic rules do not prove whether a statement is true. “The boy eats a stone” is possible in a story or unusual situation. A rule-based checker can flag a typicality mismatch; it cannot establish impossibility from that rule alone.</div>
+  <div class="linglab">
+   <b>Interactive semantic rule checker</b>
+   <label for="semInput">Choose a sentence</label>
+   <select id="semInput"><option value="boyApple">The boy eats an apple.</option><option value="stoneApple">The stone eats an apple.</option><option value="boyStone">The boy eats a stone.</option><option value="studentBook">The student reads a book.</option></select>
+   <button class="primary" id="semRun" style="margin-top:8px">Analyse meaning constraints</button>
+   <div id="semOutput" class="result">Semantic roles and rule checks will appear here.</div>
+   <p class="tag">The semantic lexicon is intentionally tiny: BOY/STUDENT are animate; APPLE/BOOK are objects; APPLE is edible; READ expects a reader and a readable object.</p>
+  </div>
+
+  <h3>5. One complete rule-based linguistic pipeline</h3>
+  <p>Now connect the components. This is a general linguistic-analysis architecture, not ELIZA's actual internal pipeline.</p>
+  <div class="flow">
+   <div class="node"><b>Input</b><span>The student reads a book.</span></div><div class="arrow">→</div>
+   <div class="node"><b>Normalize</b><span>Case / punctuation</span></div><div class="arrow">→</div>
+   <div class="node"><b>Tokenize</b><span>The · student · reads · a · book</span></div>
+  </div>
+  <div class="flow">
+   <div class="node"><b>POS tag</b><span>DET N V DET N</span></div><div class="arrow">→</div>
+   <div class="node"><b>CFG parse</b><span>S → NP VP</span></div><div class="arrow">→</div>
+   <div class="node"><b>Semantic analysis</b><span>student=Agent; reads=Predicate; book=Theme</span></div><div class="arrow">→</div>
+   <div class="node"><b>Application</b><span>Answer / extract / check</span></div>
+  </div>
+  <h3>6. How this differs from ELIZA</h3>
+  <table><tr><th>Component</th><th>Full linguistic-analysis pipeline</th><th>ELIZA DOCTOR dialogue engine</th></tr>
+   <tr><td>POS tagging</td><td>May assign DET, NOUN, VERB, etc.</td><td>Not a required general POS-tagging stage.</td></tr>
+   <tr><td>CFG parsing</td><td>May construct NP/VP phrase structure.</td><td>Does not perform a full CFG parse of every user sentence.</td></tr>
+   <tr><td>Semantic analysis</td><td>May build roles or check semantic constraints.</td><td>Does not build a general semantic representation of the user's meaning.</td></tr>
+   <tr><td>Core computation</td><td>Lexical lookup, rule-based tagging, grammar-driven parsing and semantic rules.</td><td>Keyword priorities, decomposition patterns, reassembly templates and fallback control.</td></tr>
+  </table>
+  <div class="callout good"><b>Classroom takeaway:</b> POS tagging answers “what kind of word is this here?” Parsing answers “how are the words structurally connected?” Semantic analysis answers “what roles or meaning constraints can we infer?” ELIZA answers a different engineering question: “which script pattern should respond to this input?”</div>
+ </div>
+</section>
+
+
+<section id="advanced-linguistic-toolkit">
+ <div class="card">
+  <div class="kicker">Extension module · Concepts often missed in introductory rule-based NLP</div>
+  <h2>Beyond POS, CFG and basic semantics: what else should a rule-based NLP system know?</h2>
+  <p class="lead">A realistic linguistic system needs more than a list of grammar productions. It needs lexical knowledge, agreement features, strategies for ambiguity, semantic representations, discourse links and a way to decide which rules to apply.</p>
+
+  <h3>1. The complete linguistic knowledge stack</h3>
+  <p>Think of these as different layers of knowledge. A project may use only some of them, but students should know what each layer contributes.</p>
+  <div class="stack-graphic">
+   <div class="stack-layer l1"><b>Discourse & pragmatics</b><span>Who does “he” refer to? What is the speaker trying to do?</span></div>
+   <div class="stack-layer l2"><b>Semantics</b><span>Predicates, participants, word senses, semantic constraints</span></div>
+   <div class="stack-layer l3"><b>Syntax</b><span>Phrase structure, dependencies, agreement, grammatical relations</span></div>
+   <div class="stack-layer l4"><b>Morphology & POS</b><span>Word forms, lemmas, tense, number, grammatical categories</span></div>
+   <div class="stack-layer l5"><b>Lexicon & orthography</b><span>Word entries, spelling, punctuation, token patterns</span></div>
+  </div>
+  <p class="muted small">The layers interact; this is a teaching map, not a compulsory one-way architecture. Some systems use morphology before tagging, while others combine or jointly infer several layers.</p>
+
+  <h3>2. Agreement features: why CFG rules sometimes need more information</h3>
+  <p>A very simple CFG can say <code>S → NP VP</code>, but that alone may accept a mismatch such as “The students reads.” To model agreement, grammar symbols can carry features such as number and person.</p>
+  <div class="grid">
+   <div class="tile"><b>Feature-bearing rule</b><pre>S → NP[NUM=x] VP[NUM=x]
+NP → DET N[NUM=x]
+VP → V[NUM=x] NP | V[NUM=x]</pre><p>The same feature value <code>x</code> must be shared by subject and verb.</p></div>
+   <div class="tile"><b>How the constraint works</b><table><tr><th>Sentence</th><th>Feature check</th><th>Result</th></tr><tr><td>The student reads.</td><td>singular = singular</td><td>Accept</td></tr><tr><td>The students read.</td><td>plural = plural</td><td>Accept</td></tr><tr><td>The students reads.</td><td>plural ≠ singular</td><td>Reject / flag</td></tr></table></div>
+  </div>
+  <div class="callout"><b>Teaching point:</b> Feature-based or unification grammars extend basic CFG-style rules with constraints. They help represent number, person, gender (where relevant), tense and subcategorization.</div>
+
+  <h3>3. Different parsing strategies: how does a parser search?</h3>
+  <p>The grammar describes the structures that are allowed. The parsing algorithm searches for a structure that fits the input. These are not the same thing.</p>
+  <table>
+   <tr><th>Parser strategy</th><th>How it works</th><th>Useful classroom analogy</th><th>Important note</th></tr>
+   <tr><td><b>Top-down / recursive descent</b></td><td>Starts with S and expands grammar rules while trying to match the input.</td><td>Start with “build a sentence”; ask whether the next words can form NP and VP.</td><td>Can backtrack; naïve versions may loop with left-recursive grammars.</td></tr>
+   <tr><td><b>Bottom-up / shift-reduce</b></td><td>Starts with input words and combines recognized pieces into larger constituents.</td><td>Build DET+N into NP, then combine NP+VP into S.</td><td>May face shift/reduce or reduce/reduce conflicts in practical grammars.</td></tr>
+   <tr><td><b>Chart parsing</b></td><td>Stores partial results so the same span is not needlessly recomputed.</td><td>A shared notebook of phrases already discovered.</td><td>Useful with ambiguity and grammars that have many possible analyses.</td></tr>
+  </table>
+  <div class="diagram-card">
+   <svg viewBox="0 0 900 250" role="img" aria-label="Top-down parser starts from sentence symbol and expands; bottom-up parser combines words into phrases and sentence">
+    <defs><marker id="parrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#47648e" stroke-width="1.4"/></marker></defs>
+    <text x="220" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#244a9c">TOP-DOWN</text>
+    <rect x="170" y="45" width="100" height="35" rx="8" fill="#eaf0ff" stroke="#315fe8"/><text x="220" y="68" text-anchor="middle" font-size="15" fill="#172033">S</text>
+    <path d="M220 80 V105" stroke="#47648e" stroke-width="2" marker-end="url(#parrow)"/>
+    <rect x="105" y="112" width="75" height="32" rx="7" fill="#fff" stroke="#7891b6"/><text x="142" y="133" text-anchor="middle" font-size="13">NP</text>
+    <rect x="260" y="112" width="75" height="32" rx="7" fill="#fff" stroke="#7891b6"/><text x="297" y="133" text-anchor="middle" font-size="13">VP</text>
+    <path d="M220 105 L142 112 M220 105 L297 112" stroke="#47648e" stroke-width="2"/>
+    <text x="220" y="180" text-anchor="middle" font-size="13" fill="#53617a">Predict structure first,</text><text x="220" y="199" text-anchor="middle" font-size="13" fill="#53617a">then match words.</text>
+    <line x1="450" y1="20" x2="450" y2="225" stroke="#d5deeb" stroke-dasharray="5 5"/>
+    <text x="675" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#087f70">BOTTOM-UP</text>
+    <g fill="#e5f6f1" stroke="#087f70"><rect x="500" y="50" width="65" height="30" rx="7"/><rect x="580" y="50" width="65" height="30" rx="7"/><rect x="660" y="50" width="65" height="30" rx="7"/><rect x="740" y="50" width="65" height="30" rx="7"/></g>
+    <g font-size="12" fill="#172033" text-anchor="middle"><text x="532" y="70">DET</text><text x="612" y="70">N</text><text x="692" y="70">V</text><text x="772" y="70">N</text></g>
+    <path d="M532 80 V105 H572 M612 80 V105 H572 M692 80 V105 H730 M772 80 V105 H730" fill="none" stroke="#47648e" stroke-width="2" marker-end="url(#parrow)"/>
+    <rect x="535" y="112" width="75" height="32" rx="7" fill="#fff" stroke="#7891b6"/><text x="572" y="133" text-anchor="middle" font-size="13">NP</text>
+    <rect x="692" y="112" width="75" height="32" rx="7" fill="#fff" stroke="#7891b6"/><text x="729" y="133" text-anchor="middle" font-size="13">NP/VP</text>
+    <text x="675" y="180" text-anchor="middle" font-size="13" fill="#53617a">Recognize words first,</text><text x="675" y="199" text-anchor="middle" font-size="13" fill="#53617a">then combine constituents.</text>
+   </svg>
+   <div class="caption">Conceptual comparison: actual parsers have more detailed control structures than this teaching sketch.</div>
+  </div>
+
+  <h3>4. Ambiguity: one sentence, more than one parse</h3>
+  <p>Natural language is ambiguous. A parser may find more than one valid structure. Consider:</p>
+  <div class="callout good"><b>“I saw the man with a telescope.”</b><br>Reading A: I used a telescope to see the man.<br>Reading B: I saw a man who had a telescope.</div>
+  <p>The phrase <code>with a telescope</code> can attach to the verb phrase or to the noun phrase. A CFG may generate both structures. A parser can return multiple parse trees; a disambiguation component needs context, preferences or probabilities to choose one.</p>
+  <div class="grid">
+   <div class="tile"><b>PP attaches to VP</b><pre>[S
+  [NP I]
+  [VP saw
+    [NP the man]
+    [PP with a telescope]]]</pre><p>Instrument reading: the telescope is used for seeing.</p></div>
+   <div class="tile"><b>PP attaches to NP</b><pre>[S
+  [NP I]
+  [VP saw
+    [NP the man
+      [PP with a telescope]]]]</pre><p>Modifier reading: the man has the telescope.</p></div>
+  </div>
+  <p class="muted small">The trees are simplified bracketed structures. The example demonstrates structural ambiguity, not a claim that every parser will rank the readings in the same way.</p>
+
+  <h3>5. Semantic analysis has several jobs</h3>
+  <table>
+   <tr><th>Semantic task</th><th>What it asks</th><th>Example</th></tr>
+   <tr><td><b>Word-sense disambiguation</b></td><td>Which meaning of a word is intended?</td><td>“river bank” vs “bank account”</td></tr>
+   <tr><td><b>Semantic role labelling</b></td><td>Who did what to whom?</td><td>“Maya opened the door” → Agent=Maya; Predicate=opened; Theme=door</td></tr>
+   <tr><td><b>Selectional restrictions</b></td><td>Are the participants typical for this predicate?</td><td>“The stone ate lunch” is unusual under ordinary world knowledge.</td></tr>
+   <tr><td><b>Compositional interpretation</b></td><td>How does phrase meaning combine?</td><td>“not happy” differs from “happy”.</td></tr>
+   <tr><td><b>Named-entity and relation interpretation</b></td><td>Which names and relations are mentioned?</td><td>“Ravi works at NIT” → PERSON–WORKS_AT–ORGANIZATION</td></tr>
+  </table>
+  <div class="callout warn"><b>Important limit:</b> a hand-written semantic rule is a model of selected meaning properties, not a complete theory of human understanding. Context, metaphor, irony, domain knowledge and cultural knowledge can defeat simple rules.</div>
+
+  <h3>6. Discourse and pragmatics: beyond one sentence</h3>
+  <div class="grid">
+   <div class="tile"><b>Coreference</b><p>“Ravi bought a book. He read it.”</p><p><code>He → Ravi</code>; <code>it → book</code>.</p><p>Rules use number, gender where available, grammatical role and discourse context to propose a referent.</p></div>
+   <div class="tile"><b>Speech act / intention</b><p>“Can you open the window?”</p><p>Grammatically a question about ability; pragmatically often a request.</p><p>Pragmatic interpretation asks what the speaker intends in context.</p></div>
+  </div>
+  <p>Discourse processing links sentences together. Pragmatics considers speaker intention, shared knowledge, conversational context and implied meaning. Neither is guaranteed by a sentence-level CFG parse.</p>
+
+  <h3>7. Where the components sit in a practical system</h3>
+  <div class="diagram-card">
+   <svg viewBox="0 0 1000 185" role="img" aria-label="Rule based NLP architecture: text input, lexical and morphology resources, POS tagger, parser, semantic and discourse interpreter, application">
+    <defs><marker id="flowarr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#47648e" stroke-width="1.4"/></marker></defs>
+    <g font-size="13" text-anchor="middle" fill="#172033">
+     <rect x="10" y="48" width="115" height="65" rx="10" fill="#eef3ff" stroke="#315fe8"/><text x="67" y="76" font-weight="700">Input text</text><text x="67" y="95" font-size="11">tokens</text>
+     <rect x="155" y="48" width="135" height="65" rx="10" fill="#f1eaff" stroke="#7652b5"/><text x="222" y="76" font-weight="700">Lexicon +</text><text x="222" y="95" font-size="11">morphology</text>
+     <rect x="320" y="48" width="115" height="65" rx="10" fill="#e5f6f1" stroke="#087f70"/><text x="377" y="76" font-weight="700">POS tagger</text><text x="377" y="95" font-size="11">word labels</text>
+     <rect x="465" y="48" width="115" height="65" rx="10" fill="#fff4df" stroke="#a9680b"/><text x="522" y="76" font-weight="700">Parser</text><text x="522" y="95" font-size="11">tree / relations</text>
+     <rect x="610" y="48" width="145" height="65" rx="10" fill="#eaf0ff" stroke="#315fe8"/><text x="682" y="76" font-weight="700">Semantics +</text><text x="682" y="95" font-size="11">discourse</text>
+     <rect x="785" y="48" width="190" height="65" rx="10" fill="#e5f6f1" stroke="#087f70"/><text x="880" y="76" font-weight="700">Application</text><text x="880" y="95" font-size="11">answer / extract / translate</text>
+    </g>
+    <g stroke="#47648e" stroke-width="2" fill="none" marker-end="url(#flowarr)"><path d="M125 80 H153"/><path d="M290 80 H318"/><path d="M435 80 H463"/><path d="M580 80 H608"/><path d="M755 80 H783"/></g>
+    <path d="M222 113 V145 H377 V115 M522 113 V145 H682 V115" stroke="#a0aec0" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
+    <text x="450" y="165" text-anchor="middle" font-size="11" fill="#64718a">Knowledge resources (lexicons, morphology, grammar, semantic classes) support several stages.</text>
+   </svg>
+  </div>
+  <p class="muted small">Real systems may loop, backtrack, use multiple passes, or combine stages. This is a conceptual architecture for teaching.</p>
+
+  <h3>8. A few memorable NLP facts</h3>
+  <div class="fact-grid">
+   <div class="fact"><span class="fact-number">01</span><b>Grammar is not the parser</b><p>A recipe is not the cook. CFG rules describe allowed structures; the parsing algorithm searches for them.</p></div>
+   <div class="fact"><span class="fact-number">02</span><b>Correct syntax ≠ correct meaning</b><p>“The stone ate the sandwich” can fit a sentence pattern while violating ordinary selectional expectations.</p></div>
+   <div class="fact"><span class="fact-number">03</span><b>One word can wear two grammatical hats</b><p>“I book a room” and “The book is old” show why context matters in POS tagging.</p></div>
+   <div class="fact"><span class="fact-number">04</span><b>Ambiguity is normal</b><p>More than one parse can be grammatically possible. Context helps decide which reading is intended.</p></div>
+  </div>
+
+  <h3>9. NLP classroom memes</h3>
+  <div class="meme-grid">
+   <div class="meme"><div class="meme-top">WHEN THE CFG PARSER FINDS A TREE</div><div class="meme-emoji">😎 🌳</div><div class="meme-bottom">“Sentence accepted!”<br><b>Semantic analyser:</b> “Hold on… the stone eats lunch?”</div></div>
+   <div class="meme"><div class="meme-top">THE WORD “BOOK” ENTERS THE SENTENCE</div><div class="meme-emoji">📘 🎭</div><div class="meme-bottom">POS tagger: “Noun or verb?”<br><b>Context:</b> “Let me handle this.”</div></div>
+   <div class="meme"><div class="meme-top">STUDENT: CFG AND PARSER ARE SAME, RIGHT?</div><div class="meme-emoji">📜 ≠ 🧑‍💻</div><div class="meme-bottom">Grammar: “I define the rules.”<br><b>Parser:</b> “I execute the search.”</div></div>
+  </div>
+
+  <h3>10. Quick classroom challenge</h3>
+  <ol>
+   <li>Tag the word <b>watch</b> in: “I watch the match” and “My watch is new”.</li>
+   <li>Write a CFG production for a sentence with a subject NP and a VP containing a verb and object NP.</li>
+   <li>Explain why “The boy eats an apple” and “The stone eats an apple” may receive the same basic CFG structure.</li>
+   <li>Identify the two readings of “I saw the man with a telescope”.</li>
+   <li>In “Anu dropped the glass. It broke”, identify the likely referent of <b>it</b>.</li>
+  </ol>
+  <div class="callout good"><b>Suggested answer key:</b> watch = VERB / NOUN; <code>S → NP VP</code>, <code>VP → V NP</code>; CFG checks structure, not ordinary world plausibility; telescope phrase can modify “saw” or “man”; “it” most likely refers to “the glass”.</div>
+ </div>
+</section>
+
+<section id="applications">
+ <div class="card">
+  <div class="kicker">Module 7</div><h2>What did rule-based NLP do before statistical NLP?</h2>
+  <p>Rule-based methods were not merely experiments in writing grammar. They were used in practical systems, especially when the domain was constrained or linguistic rules could be specified explicitly.</p>
+  <table>
+   <tr><th>Application</th><th>How rules were used</th><th>Teaching example</th></tr>
+   <tr><td>Machine translation</td><td>Bilingual dictionaries and hand-built grammatical transfer rules.</td><td>Translate a controlled sentence using word order and agreement rules.</td></tr>
+   <tr><td>Question answering / dialogue</td><td>Recognize question forms, keywords and response patterns.</td><td>ELIZA-style pattern-response conversation.</td></tr>
+   <tr><td>Morphological analysis</td><td>Strip or identify affixes and map inflected forms to lemmas.</td><td><code>walked → walk + past</code>.</td></tr>
+   <tr><td>Parsing and grammar checking</td><td>Use lexicons and grammar rules to identify structure or flag violations.</td><td>Check determiner–noun agreement.</td></tr>
+   <tr><td>Information extraction</td><td>Use patterns and dictionaries to identify dates, names or structured fields.</td><td>Extract invoice number and date from a fixed format.</td></tr>
+   <tr><td>Information retrieval</td><td>Normalize words, expand terms and apply controlled vocabularies.</td><td>Map “cars” to “car” for search.</td></tr>
+  </table>
+  <div class="callout warn"><b>Historical nuance:</b> Early NLP was not one single “rule-based era” followed by one clean switch to statistics. Symbolic, statistical and hybrid methods overlapped. ELIZA is a particularly clear example of script-driven dialogue, not a representative model of every early NLP application.</div>
+ </div>
+</section>
+
+<section id="eliza-history">
+ <div class="card">
+  <div class="kicker">Module 8</div><h2>ELIZA: a landmark rule-based chatbot</h2>
+  <p class="lead">Joseph Weizenbaum developed ELIZA at MIT. His 1966 paper described a program for studying natural-language communication between people and machines. Its famous DOCTOR script imitated a Rogerian psychotherapist.</p>
+  <div class="grid">
+   <div class="tile"><span class="pill blue">1966</span><h3>Research paper</h3><p>Weizenbaum published the ELIZA paper in <i>Communications of the ACM</i>, volume 9, issue 1, pages 36–45.</p><a href="https://doi.org/10.1145/365153.365168" target="_blank" rel="noopener">Open the original paper ↗</a></div>
+   <div class="tile"><span class="pill purple">DOCTOR</span><h3>Conversation script</h3><p>The script contains keywords, priorities, decomposition patterns and reassembly responses. It is the conversation strategy, not the whole engine.</p><a href="https://github.com/anthay/ELIZA/blob/master/scripts/ELIZA-script-DOCTOR-original-1966-CACM-appendix.txt" target="_blank" rel="noopener">View 1966 script transcription ↗</a></div>
+  </div>
+  <h3>Example interaction</h3>
+  <div class="chat">
+   <div class="msg user">I am unhappy.</div>
+   <div class="msg bot">I AM SORRY TO HEAR YOU ARE UNHAPPY.</div>
+   <div class="msg user">My mother takes care of me.</div>
+   <div class="msg bot">WHO ELSE IN YOUR FAMILY TAKES CARE OF YOU?</div>
+  </div>
+  <p class="muted small">These illustrate DOCTOR-style responses. Exact output depends on script version, rule selection and response cycling.</p>
+  <div class="callout warn"><b>Does ELIZA understand?</b> It can produce plausible replies by applying hand-authored rules. This is not evidence that it has human-like understanding, beliefs or emotional insight.</div>
+ </div>
+</section>
+
+
+<section id="historical-gallery">
+ <div class="card">
+  <div class="kicker">Historical archive · Primary and museum sources</div>
+  <h2>ELIZA in its own time: people, machines and original artifacts</h2>
+  <p class="lead">These are archival or historically documented images—not AI-generated illustrations. Use them to help students picture the research environment in which early rule-based conversational systems were developed.</p>
+
+  <div class="archive-gallery">
+   <article class="archive-card">
+    <img src="https://findingeliza.org/assets/images/weizenbaum.jpg" alt="Archival portrait of Joseph Weizenbaum, creator of ELIZA" loading="lazy">
+    <div class="archive-caption">
+     <b>Joseph Weizenbaum (1923–2008)</b>
+     <p>Computer scientist at MIT who created ELIZA. Introduce him before discussing the 1966 paper and the DOCTOR script.</p>
+     <a href="https://findingeliza.org/about.html" target="_blank" rel="noopener">Source: Finding ELIZA research project</a>
+    </div>
+   </article>
+
+   <article class="archive-card">
+    <img src="https://oscimg.oschina.net/oscnet/up-2a49e1d0ffdbdecb1a70078744144ec5a2b.png" alt="Historical photograph showing a person demonstrating an early ELIZA computer terminal" loading="lazy">
+    <div class="archive-caption">
+     <b>ELIZA and the early computer interface</b>
+     <p>A period-style image associated with ELIZA demonstrations. Use it to discuss how people interacted with computers through typed text rather than touchscreens or graphical chat windows.</p>
+     <a href="https://siongui.github.io/zh/2020/08/15/history-of-nlp-oschina/" target="_blank" rel="noopener">Source page and image context</a>
+    </div>
+   </article>
+
+   <article class="archive-card">
+    <img src="https://ids.si.edu/ids/deliveryService?id=NMAH-AC1416-0000008&max=800" alt="IBM 7094 mainframe computer in a computer room" loading="lazy">
+    <div class="archive-caption">
+     <b>IBM 7094 mainframe</b>
+     <p>ELIZA operated within MIT's MAC time-sharing environment. This museum image helps students imagine the large shared computer infrastructure behind a text conversation.</p>
+     <a href="https://americanhistory.si.edu/collections/archival-item/sova-nmah-ac-1416-ref119" target="_blank" rel="noopener">Source: Smithsonian National Museum of American History</a>
+    </div>
+   </article>
+
+   <article class="archive-card">
+    <img src="https://images.computerhistory.org/timeline/timeline_networking.web_1961_timesharing.jpg" alt="A user operating an early time-sharing teletype terminal" loading="lazy">
+    <div class="archive-caption">
+     <b>Time-sharing and typed interaction</b>
+     <p>Early terminal interaction shows the practical interface: a user typed text, a remote computer processed it, and the response appeared as printed or terminal output.</p>
+     <a href="https://www.computerhistory.org/timeline/1961/" target="_blank" rel="noopener">Source: Computer History Museum</a>
+    </div>
+   </article>
+
+   <article class="archive-card archive-wide">
+    <img src="https://th-thumbnailer.cdn-si-edu.com/y8wQrNXsRkcK0sQLDMXB1xXyGAg%3D/fit-in/1072x0/filters%3Afocal%28639x837%3A640x838%29/https%3A/tf-cmsv2-smithsonianmag-media.s3.amazonaws.com/filer_public/ac/a3/aca37d4d-555a-4feb-b269-acd1b26b04e1/102805275-05-01-acc_page_1.png" alt="Archival printout of a conversation with ELIZA from around 1966" loading="lazy">
+    <div class="archive-caption">
+     <b>A circa-1966 ELIZA conversation printout</b>
+     <p>This is especially useful in class: students can inspect the historical form of a computer conversation and compare it with the rule trace in the interactive lab. The Smithsonian article credits the printout to the Computer History Museum, gift of Emily White.</p>
+     <a href="https://www.smithsonianmag.com/history/why-the-computer-scientist-behind-the-worlds-first-chatbot-dedicated-his-life-to-publicizing-the-threat-posed-by-ai-180987971/" target="_blank" rel="noopener">Source: Smithsonian Magazine / Computer History Museum</a>
+    </div>
+   </article>
+  </div>
+
+  <div class="archive-note">
+   <b>Primary-source artifact for advanced students</b>
+   <p>MIT's archive preserves a complete 1965 printout of ELIZA's MAD-SLIP source code, with the DOCTOR script attached at the end. It is an archival source listing, not a modern recreation. The 1965 source artifact should be distinguished from Weizenbaum's 1966 journal paper.</p>
+   <a href="https://dome.mit.edu/entities/archivalmaterial/10076e5d-bf7f-4bda-80a1-e1622a356715" target="_blank" rel="noopener">Open MIT archive: Computer conversations, 1965</a>
+  </div>
+ </div>
+</section>
+
+<section id="computation-model">
+ <div class="card">
+  <div class="kicker">Deep dive · computation model · how the chatbot actually runs</div>
+  <h2>ELIZA is a symbolic rule-interpreter, not a trained language model</h2>
+  <p class="lead">The original ELIZA program did not calculate a meaning vector, run a neural network, or parse every sentence with a complete grammar. It executed a program over a script: it looked up words, selected a keyword by priority, tried that keyword's decomposition patterns, and used a linked reassembly rule to construct a reply.</p>
+  <div class="callout good"><b>What computation model is it?</b> A deterministic symbolic / procedural computation model: dictionary lookup + priority-controlled rule selection + pattern decomposition + string substitutions + template reassembly. Some outputs vary because the script cycles through or selects among alternative responses, but the underlying operations are explicit program instructions—not learned weights.</div>
+  <h3>1. Separate the three things students often mix up</h3>
+  <div class="grid3">
+   <div class="tile"><span class="pill blue">Program / engine</span><h3>ELIZA interpreter</h3><p>Executes the operations: scan input, identify keywords, order them, test decompositions, perform reassembly and return text.</p></div>
+   <div class="tile"><span class="pill purple">Knowledge / script</span><h3>DOCTOR script</h3><p>Stores the conversational knowledge: keyword entries, ranks, decomposition patterns, response templates, aliases and special instructions.</p></div>
+   <div class="tile"><span class="pill green">Runtime data</span><h3>Current conversation state</h3><p>Current input, keyword stack, captured text, response-cycle positions and deferred MEMORY responses.</p></div>
+  </div>
+  <p><b>Analogy:</b> The engine is the interpreter, the DOCTOR script is the program's rule book, and the current sentence is the data being processed. Changing the script changes the chatbot's conversational behaviour without changing the general interpreter.</p>
+
+  <h3>2. The actual ELIZA execution pipeline</h3>
+  <p>This is the chatbot-specific pipeline. It is deliberately different from a general NLP pipeline containing morphology, POS tagging, CFG parsing and semantic interpretation.</p>
+  <div class="flow">
+   <div class="node"><b>1. Input text</b><span>Read user's character string</span></div><div class="arrow">→</div>
+   <div class="node"><b>2. Edit / normalize</b><span>Case, punctuation, substitutions</span></div><div class="arrow">→</div>
+   <div class="node"><b>3. Scan words</b><span>Dictionary keyword lookup</span></div><div class="arrow">→</div>
+   <div class="node"><b>4. Keyword stack</b><span>Order by precedence / rank</span></div>
+  </div>
+  <div class="flow">
+   <div class="node"><b>5. Select top keyword</b><span>Activate its rule list</span></div><div class="arrow">→</div>
+   <div class="node"><b>6. Decomposition</b><span>Match pattern; split into parts</span></div><div class="arrow">→</div>
+   <div class="node"><b>7. Reassembly</b><span>Choose template; insert parts</span></div><div class="arrow">→</div>
+   <div class="node"><b>8. Output</b><span>Print response</span></div>
+  </div>
+  <div class="callout warn"><b>Control-flow branches:</b> If a decomposition fails, try another decomposition for that keyword. If its reassembly says <code>NEWKEY</code>, pop the next keyword and restart the rule attempt. If no keyword can produce a reply, use <code>NONE</code>; in some circumstances a queued <code>MEMORY</code> response can be used.</div>
+
+  <h3>3. What computation happens at each stage?</h3>
+  <table class="model-table">
+   <thead><tr><th>Stage</th><th>Data structure / operation</th><th>What the computer does</th><th>What it does NOT do</th></tr></thead>
+   <tbody>
+    <tr><td><b>Input editing</b></td><td>Character string; substitution rules</td><td>Normalizes text and applies configured word substitutions (for example, contractions or pronoun transformations).</td><td>It does not infer intent from the whole sentence.</td></tr>
+    <tr><td><b>Keyword recognition</b></td><td>Keyword dictionary</td><td>Scans words and checks whether each is a registered trigger word. The paper describes a hashed keyword lookup structure.</td><td>It does not assign a learned probability to every word.</td></tr>
+    <tr><td><b>Priority selection</b></td><td>Keyword stack / precedence rank</td><td>Places discovered keyword entries in an order so high-precedence triggers are tried first.</td><td>It does not choose the most semantically relevant phrase by deep understanding.</td></tr>
+    <tr><td><b>Decomposition</b></td><td>Script pattern with wildcards / tagged classes</td><td>Checks whether the input has the required arrangement and divides it into numbered pieces.</td><td>It is not a complete CFG parse or dependency parse.</td></tr>
+    <tr><td><b>Reassembly</b></td><td>Response templates and numbered references</td><td>Selects a stored response and inserts the previously extracted pieces, sometimes after pronoun reflection.</td><td>It does not compose a novel answer from a semantic representation.</td></tr>
+    <tr><td><b>Special control</b></td><td><code>PRE</code>, <code>NEWKEY</code>, <code>MEMORY</code>, <code>NONE</code></td><td>Transfers control, retries another keyword, queues a transformed remark, or provides a fallback.</td><td>It does not maintain a rich model of the user's beliefs or life history.</td></tr>
+   </tbody>
+  </table>
+
+  <h3>4. Worked trace from the published paper's kind of rule</h3>
+  <p>Use the input example <code>CONSIDER MY AGED MOTHER AS WELL AS ME</code>. Weizenbaum describes <code>MY</code> being transformed to <code>YOUR</code>, and a decomposition pattern that can recognize a family-class word such as <code>MOTHER</code>. This illustrates the actual mechanics more accurately than saying “ELIZA understands the sentence.”</p>
+  <div class="journey-hero">
+   <div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#a9c5ff;font-weight:800">Worked input</div>
+   <h3 style="font-size:22px;margin:6px 0">CONSIDER MY AGED MOTHER AS WELL AS ME</h3>
+   <p>Watch the string change, the pattern match and the numbered pieces become available to a response rule.</p>
+  </div>
+  <div class="step"><div class="stepnum">1</div><div><b>Receive and edit the input</b><p>Input is a sequence of words. The script has a substitution entry that maps <code>MY</code> to <code>YOUR</code>. After that edit, the working text is:</p><p><code>CONSIDER YOUR AGED MOTHER AS WELL AS ME</code></p></div></div>
+  <div class="step"><div class="stepnum">2</div><div><b>Find registered keywords</b><p>The scan detects <code>MY</code> (before/through its configured substitution handling) and <code>MOTHER</code> if present in the keyword dictionary. Each keyword points to its associated script rules. The exact order depends on keyword ranks in the script.</p></div></div>
+  <div class="step"><div class="stepnum">3</div><div><b>Try a decomposition pattern</b><p>A pattern illustrated in the paper is:</p><pre>(0 YOUR 0 (/FAMILY) 0)</pre><p>Here, <code>0</code> means a variable-length sequence of words; <code>YOUR</code> is a required literal; <code>(/FAMILY)</code> matches a word tagged as belonging to the FAMILY class; the final <code>0</code> captures the remaining words.</p></div></div>
+  <div class="step"><div class="stepnum">4</div><div><b>Produce numbered components</b><p>The matching input is split into parts, conceptually:</p><pre>(1) CONSIDER
+(2) YOUR
+(3) AGED
+(4) MOTHER
+(5) AS WELL AS ME</pre><p>This is decomposition: the engine has not created a full parse tree. It has divided the string according to the selected pattern.</p></div></div>
+  <div class="step"><div class="stepnum">5</div><div><b>Reassemble a response</b><p>A reassembly rule can refer to a numbered component, such as component <code>3</code>, and place it in a prewritten response. The template supplies the wording; the captured input supplies selected material.</p><p class="muted small">The numbered decomposition above is the paper's illustrative example. The final response depends on the particular DOCTOR script rule and its response cycle; this teaching trace does not invent a verbatim historical reply.</p></div></div>
+  <div class="callout good"><b>Key learning:</b> The computer is doing structured string processing. It recognizes a trigger, checks a formal pattern, stores substrings in numbered slots and inserts those slots into a stored response. That is the computational heart of this chatbot.</div>
+
+  <h3>5. Understand the pattern notation</h3>
+  <table class="model-table">
+   <tr><th>Notation</th><th>Meaning in a decomposition pattern</th><th>Teaching interpretation</th></tr>
+   <tr><td><code>0</code></td><td>Match a sequence of words (including a variable-length span).</td><td>“Capture whatever words occur here.”</td></tr>
+   <tr><td><code>YOUR</code></td><td>Match this required word at this position.</td><td>“The word YOUR must occur here.”</td></tr>
+   <tr><td><code>(/FAMILY)</code></td><td>Match a word carrying the FAMILY dictionary tag.</td><td>“Match a family-category word, not just one fixed spelling.”</td></tr>
+   <tr><td><code>1, 2, 3…</code></td><td>Refer to the pieces created by decomposition in a reassembly rule.</td><td>“Insert captured piece number 3 here.”</td></tr>
+   <tr><td><code>=</code></td><td>Associate a decomposition with its reassembly rule(s) in the script notation.</td><td>“If this pattern matches, use these response instructions.”</td></tr>
+  </table>
+
+  <h3>6. The special instructions are control flow—not AI magic</h3>
+  <div class="grid">
+   <div class="tile"><h4><code>NEWKEY</code> = retry another trigger</h4><p>The current keyword's attempts are abandoned. The engine pops the next keyword from the keyword stack and tries its rule list. This is a deliberate branch in the program.</p></div>
+   <div class="tile"><h4><code>PRE</code> = transform then transfer</h4><p>A preliminary reassembly changes the text and transfers processing to another keyword's rules. The paper gives “you're” as an example that is transformed before control moves to “you”.</p></div>
+   <div class="tile"><h4><code>MEMORY</code> = deferred response queue</h4><p>When MY is the highest-ranking keyword, a transformed version of the input can be stored in a FIFO memory stack for a later turn under specified conditions.</p></div>
+   <div class="tile"><h4><code>NONE</code> = fallback rule</h4><p>When no ordinary keyword can produce a reply, the script can use a universal pattern and a list of general responses such as “PLEASE GO ON”.</p></div>
+  </div>
+
+  <h3>7. So where do regex, FSA, CFG and morphology fit?</h3>
+  <table class="model-table">
+   <tr><th>Technique</th><th>What it computes</th><th>Is it the core ELIZA DOCTOR mechanism?</th></tr>
+   <tr><td>Regex / pattern matching</td><td>Recognizes a specified text arrangement and captures spans.</td><td>Conceptually related to decomposition, but original ELIZA uses its own script notation and SLIP text operations—not JavaScript regex.</td></tr>
+   <tr><td>FSA / FST</td><td>Recognizes or transforms regular sequences.</td><td>Not the main dialogue-control model described in the paper.</td></tr>
+   <tr><td>CFG parser</td><td>Builds hierarchical phrase structures from grammar productions.</td><td>No. ELIZA does not need a full sentence parse to select a response.</td></tr>
+   <tr><td>Morphological analyzer / POS tagger</td><td>Analyzes word forms or grammatical categories.</td><td>Not a required front-end pipeline for the DOCTOR dialogue mechanism. The paper does describe dictionary tags/classes for some pattern matches.</td></tr>
+   <tr><td>Symbolic rule interpreter</td><td>Executes keyword, decomposition, reassembly and control rules.</td><td><b>Yes—this is the best high-level description of ELIZA.</b></td></tr>
+  </table>
+
+  <h3>8. What made the original implementation computationally interesting?</h3>
+  <p>In the 1966 paper, Weizenbaum describes ELIZA running in MIT's MAC time-sharing environment and explains the underlying SLIP list-structure operations. The keyword dictionary used a compact hashed lookup structure; the paper describes a 128-entry KEY vector and a 7-bit hash index in that implementation. A successful keyword lookup gave the program access to the associated transformation-rule lists. This is a historical implementation detail, not a requirement for every modern rule-based chatbot.</p>
+  <div class="callout"><b>Teaching takeaway:</b> Rule-based NLP is not “just IF statements.” A serious symbolic system needs a representation for linguistic knowledge, an execution engine, matching algorithms, data structures, priorities, and control flow. ELIZA is a small but excellent case study of those ideas.</div>
+ </div>
+</section>
+
+<section id="eliza-engine">
+ <div class="card">
+  <div class="kicker">Module 9</div><h2>Inside the ELIZA engine</h2>
+  <p>ELIZA separates the general processing engine from the script. The engine interprets script entries; the DOCTOR script supplies the conversation-specific rules.</p>
+  <div class="flow">
+   <div class="node"><b>User input</b><span>Text typed by user</span></div><div class="arrow">→</div>
+   <div class="node"><b>Pre-transformation</b><span>Normalize / PRE</span></div><div class="arrow">→</div>
+   <div class="node"><b>Keyword scan</b><span>Recognize & rank</span></div>
+  </div>
+  <div class="flow">
+   <div class="node"><b>Keyword stack</b><span>Priority order</span></div><div class="arrow">→</div>
+   <div class="node"><b>Decomposition</b><span>Match pattern</span></div><div class="arrow">→</div>
+   <div class="node"><b>Reassembly</b><span>Build response</span></div>
+  </div>
+  <div class="flow">
+   <div class="node"><b>NEWKEY</b><span>Try next keyword</span></div><div class="arrow">or</div>
+   <div class="node"><b>MEMORY</b><span>Deferred response</span></div><div class="arrow">or</div>
+   <div class="node"><b>NONE</b><span>Fallback reply</span></div>
+  </div>
+  <h3>Key mechanisms in plain language</h3>
+  <table>
+   <tr><th>Mechanism</th><th>Meaning</th><th>Why it matters</th></tr>
+   <tr><td>Keyword</td><td>A trigger word or category in the script.</td><td>Directs the input to a relevant rule group.</td></tr>
+   <tr><td>Rank / precedence</td><td>Priority assigned to keywords.</td><td>When several keywords appear, higher-priority rules can be tried first.</td></tr>
+   <tr><td>Decomposition</td><td>A pattern that divides the input into matched parts.</td><td>Extracts the material needed to construct a response.</td></tr>
+   <tr><td>Reassembly</td><td>A response template that refers to extracted parts.</td><td>Turns the match into a conversational reply.</td></tr>
+   <tr><td>Reflection / substitutions</td><td>Transforms words such as I ↔ YOU and MY ↔ YOUR in selected contexts.</td><td>Makes a reply fit the user's point of view.</td></tr>
+   <tr><td>NEWKEY</td><td>Abandon the current keyword rule and try another candidate.</td><td>Provides a controlled fallback path.</td></tr>
+   <tr><td>PRE</td><td>Transform the input and hand it to another keyword's processing.</td><td>Supports special transformations before matching.</td></tr>
+   <tr><td>MEMORY</td><td>Store selected material for a later response.</td><td>Creates a limited sense of conversational continuity.</td></tr>
+   <tr><td>NONE</td><td>Content-free fallback rule.</td><td>Responds when no more specific rule succeeds.</td></tr>
+  </table>
+  <h3>Decomposition and reassembly example</h3>
+  <div class="grid">
+   <div class="tile"><span class="pill blue">Input</span><p><code>I am unhappy</code></p><span class="pill gold">Decomposition</span><p><code>YOU ARE (0) UNHAPPY</code> (illustrative after input transformation)</p></div>
+   <div class="tile"><span class="pill green">Captured component</span><p><code>unhappy</code></p><span class="pill purple">Reassembly</span><p><code>I AM SORRY TO HEAR YOU ARE (capture)</code></p></div>
+  </div>
+  <p class="muted small">The example is simplified to explain the idea. The historical DOCTOR script uses its own notation and specific rule ordering.</p>
+ </div>
+</section>
+
+<section id="eliza-lab">
+ <div class="card">
+  <div class="kicker">Module 10 · Interactive experiment</div><h2>Run an ELIZA-style rule engine and inspect every stage</h2>
+  <p>Type a sentence, process it, and inspect the keyword, priority, decomposition pattern, captured text and reassembly template. This browser demonstration is an educational rule set inspired by DOCTOR, not a full port of the historical MAD-SLIP interpreter.</p>
+  <div class="grid">
+   <div>
+    <label for="elizaInput">Your sentence</label><textarea id="elizaInput">I am feeling unhappy</textarea>
+    <div class="row" style="margin-top:8px"><button class="primary" id="elizaRun">Process sentence</button><button id="elizaClear">Clear conversation</button></div>
+    <div class="tag" style="margin:10px 0 5px">Try an example</div>
+    <div class="row">
+     <button class="example" data-text="I am unhappy">I am unhappy</button>
+     <button class="example" data-text="My mother takes care of me">My mother…</button>
+     <button class="example" data-text="You are like my father">You are like…</button>
+    </div>
+    <h3>Conversation</h3><div class="chat" id="elizaChat"><div class="msg bot">ELIZA: HOW DO YOU DO. PLEASE TELL ME YOUR PROBLEM.</div></div>
+   </div>
+   <div>
+    <h3>Execution trace</h3><div id="elizaTrace" class="tracebox muted">Run a sentence to see the processing steps.</div>
+   </div>
+  </div>
+  <h3>What to observe</h3>
+  <ul>
+   <li>More than one keyword may occur; the priority value affects which rule is attempted first.</li>
+   <li>A keyword by itself does not guarantee a response: a decomposition pattern must also match.</li>
+   <li>The captured text can be inserted into a reassembly template.</li>
+   <li>If no useful rule succeeds, a fallback response is used.</li>
+  </ul>
+ </div>
+</section>
+
+
+<section id="sentence-journey">
+ <div class="card">
+  <div class="kicker">Visual walkthrough · The most important experiment</div>
+  <h2>Follow one sentence from the user's keyboard to ELIZA's reply</h2>
+  <p class="lead">A chatbot response does not appear magically. A rule-based program performs a sequence of explicit operations. Move through the stages below and inspect the exact data available to the program at each point.</p>
+
+  <div class="journey-hero">
+   <div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#a9c5ff;font-weight:800">One input · One rule path · One generated response</div>
+   <h3 style="font-size:23px;margin:6px 0">User: “I am feeling unhappy.”</h3>
+   <p>Watch the sentence become tokens, trigger a keyword, match a pattern, provide a captured phrase, and fill a response template.</p>
+  </div>
+
+  <label for="journeyInput">Try a sentence</label>
+  <div class="row">
+   <input id="journeyInput" value="I am feeling unhappy" aria-label="Sentence to trace">
+   <button class="primary" id="journeyStart">Trace sentence</button>
+  </div>
+  <div class="tag">Suggested inputs: “I am nervous”, “My mother worries me”, “You are clever”, “The weather is nice”. The last one demonstrates fallback behaviour.</div>
+
+  <svg class="journey-svg" viewBox="0 0 1000 250" role="img" aria-label="Sentence processing flow: input, normalization, tokenization, keyword search, priority, decomposition, reassembly, response">
+   <defs><marker id="journeyArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#8b9ab3" stroke-width="1.3"/></marker></defs>
+   <path class="connector" d="M125 76 H145 M245 76 H265 M365 76 H385 M485 76 H505 M605 76 H625 M725 76 H745 M845 76 H865"/>
+   <g class="journey-node" data-stage="0"><rect class="stage active" x="12" y="34" width="112" height="84" rx="12"/><text class="stageText" x="68" y="67" text-anchor="middle">USER INPUT</text><text class="stageSub" x="68" y="88" text-anchor="middle">Raw sentence</text></g>
+   <g class="journey-node" data-stage="1"><rect class="stage" x="145" y="34" width="100" height="84" rx="12"/><text class="stageText" x="195" y="67" text-anchor="middle">CLEAN</text><text class="stageSub" x="195" y="88" text-anchor="middle">Normalize</text></g>
+   <g class="journey-node" data-stage="2"><rect class="stage" x="265" y="34" width="100" height="84" rx="12"/><text class="stageText" x="315" y="67" text-anchor="middle">SPLIT</text><text class="stageSub" x="315" y="88" text-anchor="middle">Tokenize</text></g>
+   <g class="journey-node" data-stage="3"><rect class="stage" x="385" y="34" width="100" height="84" rx="12"/><text class="stageText" x="435" y="67" text-anchor="middle">SEARCH</text><text class="stageSub" x="435" y="88" text-anchor="middle">Keywords</text></g>
+   <g class="journey-node" data-stage="4"><rect class="stage" x="505" y="34" width="100" height="84" rx="12"/><text class="stageText" x="555" y="67" text-anchor="middle">CHOOSE</text><text class="stageSub" x="555" y="88" text-anchor="middle">Priority</text></g>
+   <g class="journey-node" data-stage="5"><rect class="stage" x="625" y="34" width="100" height="84" rx="12"/><text class="stageText" x="675" y="67" text-anchor="middle">MATCH</text><text class="stageSub" x="675" y="88" text-anchor="middle">Decompose</text></g>
+   <g class="journey-node" data-stage="6"><rect class="stage" x="745" y="34" width="100" height="84" rx="12"/><text class="stageText" x="795" y="67" text-anchor="middle">BUILD</text><text class="stageSub" x="795" y="88" text-anchor="middle">Reassemble</text></g>
+   <g class="journey-node" data-stage="7"><rect class="stage" x="865" y="34" width="123" height="84" rx="12"/><text class="stageText" x="926" y="67" text-anchor="middle">ELIZA REPLY</text><text class="stageSub" x="926" y="88" text-anchor="middle">Output</text></g>
+   <text x="500" y="166" text-anchor="middle" style="font:700 14px system-ui;fill:#34435d">The program moves through these operations in order</text>
+   <text x="500" y="190" text-anchor="middle" style="font:12px system-ui;fill:#66758d">Each stage transforms or checks the same user input. The rules and templates are written by a human.</text>
+   <path d="M68 208 V226 H926 V208" stroke="#9aabc4" stroke-width="2" fill="none"/>
+  </svg>
+
+  <div class="journey-controls">
+   <button id="journeyPrev">← Previous</button>
+   <button class="primary" id="journeyNext">Next stage →</button>
+   <button id="journeyAll">Show complete trace</button>
+   <span class="pill blue" id="journeyCount">Stage 1 of 8</span>
+  </div>
+  <div class="journey-progress"><div id="journeyProgress"></div></div>
+  <div class="journey-detail" id="journeyDetail" aria-live="polite"></div>
+
+  <h3>See the rule competition</h3>
+  <p>For the sentence “I am feeling unhappy”, more than one keyword can be present. The system checks keyword priorities and then attempts the corresponding decomposition patterns. A keyword match alone is not enough: its pattern must also match.</p>
+  <div class="journey-split" id="journeyRules">
+   <div class="rule-card selected"><span class="rank">priority 10</span><b>Keyword: I</b><p>Pattern: <code>I am (something)</code></p><p>Result: matches “I am feeling unhappy”</p></div>
+   <div class="rule-card"><span class="rank">priority 5</span><b>Keyword: UNHAPPY</b><p>Pattern: <code>unhappy</code></p><p>Result: keyword exists, but the higher-priority I-pattern is selected first in this teaching engine.</p></div>
+  </div>
+  <div class="callout warn"><b>Important distinction:</b> this is a transparent teaching reconstruction inspired by ELIZA's documented keyword/decomposition/reassembly architecture. The exact regular expressions and response templates shown here are simplified examples, not a claim that the original 1966 MAD-SLIP source used JavaScript regexes.</div>
+ </div>
+</section>
+
+<section id="compare">
+ <div class="card">
+  <div class="kicker">Module 11</div><h2>Original ELIZA vs Python reconstruction</h2>
+  <p>Three things must not be confused: the original engine, the DOCTOR script, and a modern Python reimplementation.</p>
+  <table>
+   <tr><th>Feature</th><th>1966 ELIZA</th><th>Python teaching port</th><th>Earlier simplified demo</th></tr>
+   <tr><td>Implementation language</td><td>MAD-SLIP</td><td>Python</td><td>Python</td></tr>
+   <tr><td>Engine and script separation</td><td>Yes</td><td>Represented in Python data structures</td><td>Mostly hard-coded examples</td></tr>
+   <tr><td>Keyword recognition / ranking</td><td>Yes</td><td>Implemented as a simplified priority stack</td><td>Basic first-match approach</td></tr>
+   <tr><td>Decomposition / reassembly</td><td>Script-defined</td><td>Subset of notation translated to Python</td><td>Simple regex groups and templates</td></tr>
+   <tr><td>NEWKEY / PRE / aliases</td><td>Part of the documented script mechanism</td><td>Basic support for selected cases</td><td>Not implemented</td></tr>
+   <tr><td>MEMORY</td><td>Historical script mechanism</td><td>Approximation; scheduling is simplified</td><td>Only a small illustrative queue or none</td></tr>
+   <tr><td>Complete original behavior</td><td>Reference system</td><td>No: partial reconstruction</td><td>No: simplified imitation</td></tr>
+  </table>
+  <div class="callout warn"><b>Academic honesty:</b> The Python port is not a byte-for-byte copy, not a source-to-source translation of the complete MAD-SLIP program, and not a verified implementation of every DOCTOR script instruction. Use it to teach the documented architecture and selected mechanisms. Compare against Weizenbaum's 1966 paper and the published script transcription.</div>
+ </div>
+</section>
+
+<section id="python">
+ <div class="card">
+  <div class="kicker">Module 12</div><h2>Study the Python implementation</h2>
+  <p>The companion Python file is included in the download package. It uses only the Python standard library. The code below illustrates the conceptual flow; open the full companion source for the complete teaching implementation.</p>
+  <details open><summary>1. Keyword rule data structure</summary>
+   <pre>from dataclasses import dataclass, field
+
+@dataclass
+class Decomp:
+    pattern: list
+    reassembly: list
+
+@dataclass
+class KeyRule:
+    key: str
+    rank: int = 0
+    substitute: str | None = None
+    alias: str | None = None
+    decomps: list = field(default_factory=list)</pre>
+   <p class="muted small">The script is represented as data: a keyword can have a rank, substitutions, aliases and decomposition/reassembly alternatives.</p>
+  </details>
+  <details><summary>2. Pattern matching and capture</summary>
+   <pre>def match_pattern(pattern, input_tokens):
+    # Conceptual teaching pseudocode:
+    # 0 means a variable-length component.
+    # A positive integer means a fixed word count.
+    # Literal words and classes match specific tokens.
+    #
+    # A successful match returns captured components.
+    # A failed match returns None.
+    ...</pre>
+  </details>
+  <details><summary>3. Reassembly</summary>
+   <pre>def reassemble(template, captures):
+    # A numbered reference such as "2" inserts
+    # the second captured component.
+    # Substitutions/reflections may be applied
+    # before the response is returned.
+    ...</pre>
+  </details>
+  <div class="callout good"><b>Download the full source:</b> The companion <code>eliza_1966.py</code> file is included in the package. Run <code>python eliza_1966.py --trace</code> to inspect the selected keyword, decomposition, captures and reassembly at the terminal.</div>
+  <h3>Suggested code-reading order</h3>
+  <ol><li>Read the <code>Decomp</code> and <code>KeyRule</code> data structures.</li><li>Inspect the script rule definitions.</li><li>Study the pattern matcher.</li><li>Follow keyword scanning and priority ordering.</li><li>Trace reassembly and special instructions.</li><li>Compare the code behavior with the historical paper.</li></ol>
+ </div>
+</section>
+
+<section id="activities">
+ <div class="card">
+  <div class="kicker">Module 13</div><h2>Student activities and assessment</h2>
+  <h3>Activity 1: Build a rule</h3>
+  <p>Create a keyword rule for <code>EXAM</code>. Write two patterns and three possible responses. Test it with “I am worried about my exam”. Explain which keyword should get priority if both WORRIED and EXAM are present.</p>
+  <h3>Activity 2: Identify the processing stage</h3>
+  <div id="quiz">
+   <p><b>Question 1.</b> A program recognizes <code>12/12/2026</code> using a pattern. Which technique is being used?</p>
+   <label class="quizopt"><input type="radio" name="q1" value="a" style="width:auto"> Context-free parsing</label>
+   <label class="quizopt"><input type="radio" name="q1" value="b" style="width:auto"> Regular expression matching</label>
+   <label class="quizopt"><input type="radio" name="q1" value="c" style="width:auto"> Neural machine translation</label>
+   <button class="primary" onclick="checkQ('q1','b','q1fb','Correct. A regex can recognize a date-shaped pattern, though it may not validate the calendar date.')">Check answer</button><div id="q1fb"></div>
+   <hr>
+   <p><b>Question 2.</b> In ELIZA, what is a decomposition rule mainly used for?</p>
+   <label class="quizopt"><input type="radio" name="q2" value="a" style="width:auto"> To train a neural network</label>
+   <label class="quizopt"><input type="radio" name="q2" value="b" style="width:auto"> To match an input pattern and extract components</label>
+   <label class="quizopt"><input type="radio" name="q2" value="c" style="width:auto"> To translate between languages</label>
+   <button class="primary" onclick="checkQ('q2','b','q2fb','Correct. The matched components can be inserted into a reassembly response.')">Check answer</button><div id="q2fb"></div>
+   <hr>
+   <p><b>Question 3.</b> Which statement is correct?</p>
+   <label class="quizopt"><input type="radio" name="q3" value="a" style="width:auto"> POS tagging is one type of sequence labelling.</label>
+   <label class="quizopt"><input type="radio" name="q3" value="b" style="width:auto"> Every sequence-labelling task is POS tagging.</label>
+   <label class="quizopt"><input type="radio" name="q3" value="c" style="width:auto"> HMM is a hand-written grammar.</label>
+   <button class="primary" onclick="checkQ('q3','a','q3fb','Correct. POS tagging is a specific sequence-labelling task; NER and chunking are other examples.')">Check answer</button><div id="q3fb"></div>
+  </div>
+  <h3>Short-answer discussion</h3>
+  <ol><li>Why does a rule-based system need exception lists?</li><li>What is the difference between a regex and a CFG?</li><li>Why is ELIZA considered rule-based rather than statistical?</li><li>Can a system use both rules and machine learning? Give an example.</li><li>Why can a plausible ELIZA response still fail to demonstrate understanding?</li></ol>
+ </div>
+</section>
+
+<section id="references">
+ <div class="card">
+  <div class="kicker">Module 14</div><h2>References and further reading</h2>
+  <ol>
+   <li>Joseph Weizenbaum (1966). “ELIZA—A Computer Program for the Study of Natural Language Communication Between Man and Machine.” <i>Communications of the ACM</i>, 9(1), 36–45. <a href="https://doi.org/10.1145/365153.365168" target="_blank" rel="noopener">https://doi.org/10.1145/365153.365168</a></li>
+   <li>Transcription of the DOCTOR script printed in the 1966 paper's appendix: <a href="https://github.com/anthay/ELIZA/blob/master/scripts/ELIZA-script-DOCTOR-original-1966-CACM-appendix.txt" target="_blank" rel="noopener">ELIZA-script-DOCTOR-original-1966-CACM-appendix.txt</a>.</li>
+   <li>MIT Libraries archival record for an earlier ELIZA MAD-SLIP source printout and DOCTOR script: <a href="https://dome.mit.edu/entities/archivalmaterial/10076e5d-bf7f-4bda-80a1-e1622a356715" target="_blank" rel="noopener">MIT Dome archival item</a>.</li>
+  </ol>
+  <div class="callout warn"><b>Version note:</b> The 1965 archival source printout and the 1966 paper's DOCTOR script are related historical artifacts but should not be treated as identical versions. This laboratory uses the 1966 paper as its principal reference point.</div>
+  <p class="muted small">This document is a teaching resource. The ELIZA-style browser demo and companion Python port are educational reconstructions. They do not claim to reproduce the entire original MAD-SLIP program.</p>
+ </div>
+</section>
+</main>
+</div>
+<footer>Rule-Based NLP & ELIZA Interactive Learning Lab · Designed for classroom instruction · Works offline after download.</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+function pluralize(w){
+ const x=w.trim().toLowerCase();
+ if(!x)return "Enter a noun.";
+ const irregular={child:"children",man:"men",woman:"women",person:"people",mouse:"mice",foot:"feet",tooth:"teeth",goose:"geese"};
+ if(irregular[x])return `${x} → ${irregular[x]} (irregular dictionary rule)`;
+ if(/[^aeiou]y$/.test(x))return `${x} → ${x.slice(0,-1)}ies (consonant + y rule)`;
+ if(/(s|x|z|ch|sh)$/.test(x))return `${x} → ${x}es (sibilant ending rule)`;
+ return `${x} → ${x}s (default rule)`;
+}
+$("pluralBtn").onclick=()=>$("pluralOut").textContent=pluralize($("noun").value);
+$("regexBtn").onclick=()=>{
+ const pat=$("regexPattern").value, txt=$("regexText").value;
+ try{const r=new RegExp(pat,"i"),m=txt.match(r);$("regexOut").innerHTML=m?`<span class="pill green">MATCH</span><p>Matched text: <code>${esc(m[0])}</code></p><p>Captured groups: ${m.slice(1).map((x,i)=>`<code>(${i+1}) ${esc(x??"")}</code>`).join(" ")||"None"}`:`<span class="pill gold">NO MATCH</span><p>The pattern did not match this input.</p>`}
+ catch(e){$("regexOut").textContent="Regex error: "+e.message}
+};
+$("regexExamples").onclick=()=>{$("regexPattern").value="^I am (.*)$";$("regexText").value="I am feeling happy";$("regexBtn").click()};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("fsaBtn").onclick=()=>{
+ const s=$("fsaInput").value, states=["q0"];
+ let state=0, trace=["q0 (start)"];
+ const chars=["c","a","t"];
+ for(let i=0;i<s.length;i++){
+   if(state<3 && s[i]===chars[state]){state++;trace.push("q"+state+" (read "+chars[state-1]+")")}
+   else{state=-1;trace.push("dead state (unexpected '"+s[i]+"')");break}
+ }
+ const ok=state===3 && s.length===3;
+ $("fsaOut").innerHTML=`<b>${ok?"ACCEPTED":"REJECTED"}</b><p>${trace.map(esc).join(" → ")}</p><span class="pill ${ok?"green":"gold"}">${ok?"Accepted exact string “cat”":"Not the exact string “cat”"}</span>`;
+};
+$("cfgBtn").onclick=()=>{
+ const s=$("cfgInput").value.toLowerCase().trim().replace(/\s+/g," ").split(" ");
+ const ok=s.length===5 && s[0]==="the" && s[1]==="boy" && s[2]==="eats" && s[3]==="an" && s[4]==="apple";
+ $("cfgOut").innerHTML=ok?`<span class="pill green">ACCEPTED BY THIS SMALL GRAMMAR</span><pre>S\n├── NP\n│   ├── DT: the\n│   └── NN: boy\n└── VP\n    ├── VBZ: eats\n    └── NP\n        ├── DT: an\n        └── NN: apple</pre>`:`<span class="pill gold">NOT GENERATED BY THIS SMALL GRAMMAR</span><p>This teaching grammar only accepts “the boy eats an apple”. A real parser would support a much larger set of rules and lexical entries.</p>`;
+};
+const rules=[
+ {key:"I",rank:10,pattern:/\bI\s+am\s+(.*)/i,templates:["HOW LONG HAVE YOU BEEN (1)?","DO YOU BELIEVE IT IS NORMAL TO BE (1)?"]},
+ {key:"I",rank:10,pattern:/\bI\s+feel\s+(.*)/i,templates:["TELL ME MORE ABOUT FEELING (1).","DO YOU OFTEN FEEL (1)?"]},
+ {key:"I",rank:10,pattern:/\bI\s+need\s+(.*)/i,templates:["WHY DO YOU NEED (1)?","WHAT WOULD IT MEAN TO YOU IF YOU GOT (1)?"]},
+ {key:"MY",rank:8,pattern:/\bmy\s+(.*)/i,templates:["TELL ME MORE ABOUT YOUR (1).","WHY DO YOU SAY YOUR (1)?"]},
+ {key:"MOTHER",rank:7,pattern:/\bmother\b/i,templates:["TELL ME MORE ABOUT YOUR FAMILY.","WHO ELSE IN YOUR FAMILY IS IMPORTANT TO YOU?"]},
+ {key:"FATHER",rank:7,pattern:/\bfather\b/i,templates:["YOUR FATHER?","WHAT DOES YOUR RELATIONSHIP WITH YOUR FATHER SUGGEST TO YOU?"]},
+ {key:"SAD",rank:5,pattern:/\bsad\b/i,templates:["I AM SORRY TO HEAR YOU ARE SAD.","DO YOU THINK TALKING ABOUT IT WILL HELP?"]},
+ {key:"UNHAPPY",rank:5,pattern:/\bunhappy\b/i,templates:["I AM SORRY TO HEAR YOU ARE UNHAPPY.","WHAT MAKES YOU FEEL UNHAPPY?"]},
+ {key:"BECAUSE",rank:4,pattern:/\bbecause\s+(.*)/i,templates:["IS THAT THE REAL REASON?","WHAT OTHER REASONS MIGHT THERE BE?"]},
+ {key:"YOU",rank:3,pattern:/\byou are\s+(.*)/i,templates:["WHAT MAKES YOU THINK I AM (1)?","DOES IT PLEASE YOU TO BELIEVE I AM (1)?"]}
+];
+const fallbacks=["PLEASE GO ON.","TELL ME MORE.","CAN YOU ELABORATE ON THAT?","I SEE."];
+let chatCount=0;
+function elizaProcess(raw){
+ const norm=raw.trim().replace(/[.!?,;:]/g," ").replace(/\s+/g," ");
+ const tokens=norm.split(" ").filter(Boolean);
+ const found=rules.filter(r=>r.key==="I"?/\bi\b/i.test(norm):new RegExp("\\b"+r.key+"\\b","i").test(norm)).sort((a,b)=>b.rank-a.rank);
+ const trace=[];
+ trace.push(["1 · Normalize and tokenize",`Input normalized to: <code>${esc(norm)}</code><br>Tokens: ${tokens.map(esc).join(" | ")}`]);
+ trace.push(["2 · Recognize keywords",found.length?found.map(r=>`<code>${r.key}</code> (priority ${r.rank})`).join(", "):"No listed keyword was found."]);
+ if(!found.length){const ans=fallbacks[chatCount++%fallbacks.length];trace.push(["3 · NONE / fallback",`No script pattern selected. Use a content-free fallback: <b>${ans}</b>`]);return {ans,trace}}
+ let chosen=null, match=null;
+ for(const r of found){match=norm.match(r.pattern);if(match){chosen=r;break}}
+ if(!chosen){const ans=fallbacks[chatCount++%fallbacks.length];trace.push(["3 · Pattern search","Keywords were found, but none of their patterns matched. Use fallback."]);return {ans,trace}}
+ trace.push(["3 · Priority and rule selection",`Selected keyword: <b>${chosen.key}</b>, rank <b>${chosen.rank}</b>. Pattern: <code>${esc(chosen.pattern.source)}</code>`]);
+ const cap=match[1]||"";
+ trace.push(["4 · Decomposition",`Matched phrase: <code>${esc(match[0])}</code><br>Captured component (1): <code>${esc(cap||"(empty)")}</code>`]);
+ let template=chosen.templates[chatCount++%chosen.templates.length];
+ let ans=template.replace("(1)",cap.toUpperCase());
+ trace.push(["5 · Reassembly",`Template: <code>${esc(template)}</code><br>Inserted captured material and produced: <b>${esc(ans)}</b>`]);
+ trace.push(["6 · Interpretation",`This response was selected by a hand-written rule. The system did not infer the user's full meaning or learn a new response.`]);
+ return {ans,trace}
+}
+function addChat(who,text){const d=document.createElement("div");d.className="msg "+(who==="YOU"?"user":"bot");d.textContent=who+": "+text;$("elizaChat").appendChild(d);$("elizaChat").scrollTop=$("elizaChat").scrollHeight}
+$("elizaRun").onclick=()=>{const s=$("elizaInput").value.trim();if(!s)return;addChat("YOU",s);const r=elizaProcess(s);addChat("ELIZA",r.ans);$("elizaTrace").innerHTML=r.trace.map((x,i)=>`<div class="step"><div class="stepnum">${i+1}</div><div><b>${x[0]}</b><p>${x[1]}</p></div></div>`).join("")};
+$("elizaClear").onclick=()=>{$("elizaChat").innerHTML='<div class="msg bot">ELIZA: HOW DO YOU DO. PLEASE TELL ME YOUR PROBLEM.</div>';$("elizaTrace").textContent="Run a sentence to see the processing steps.";chatCount=0};
+document.querySelectorAll(".example").forEach(b=>b.onclick=()=>{$("elizaInput").value=b.dataset.text;$("elizaRun").click()});
+
+// Guided, inspectable sentence-by-sentence ELIZA trace.
+const journeyRules = [
+ {key:"I",rank:10,regex:/\bi\s+am\s+(.*)/i,pattern:"I am (1)",template:"HOW LONG HAVE YOU BEEN (1)?",description:"A first-person 'I am ...' pattern."},
+ {key:"I",rank:10,regex:/\bi\s+feel\s+(.*)/i,pattern:"I feel (1)",template:"DO YOU OFTEN FEEL (1)?",description:"A first-person 'I feel ...' pattern."},
+ {key:"MY",rank:8,regex:/\bmy\s+(.*)/i,pattern:"my (1)",template:"TELL ME MORE ABOUT YOUR (1).",description:"A possessive 'my ...' pattern."},
+ {key:"MOTHER",rank:7,regex:/\bmother\b/i,pattern:"mother",template:"TELL ME MORE ABOUT YOUR FAMILY.",description:"A family keyword pattern."},
+ {key:"FATHER",rank:7,regex:/\bfather\b/i,pattern:"father",template:"YOUR FATHER?",description:"A family keyword pattern."},
+ {key:"SAD",rank:5,regex:/\bsad\b/i,pattern:"sad",template:"I AM SORRY TO HEAR YOU ARE SAD.",description:"An emotion keyword pattern."},
+ {key:"UNHAPPY",rank:5,regex:/\bunhappy\b/i,pattern:"unhappy",template:"I AM SORRY TO HEAR YOU ARE UNHAPPY.",description:"An emotion keyword pattern."},
+ {key:"YOU",rank:3,regex:/\byou are\s+(.*)/i,pattern:"you are (1)",template:"WHAT MAKES YOU THINK I AM (1)?",description:"A second-person pattern."}
+];
+let journeyState = {steps:[],index:0,raw:""};
+function makeJourney(raw){
+ const cleaned=raw.trim().replace(/[.!?,;:]/g," ").replace(/\s+/g," ");
+ const tokens=cleaned.split(" ").filter(Boolean);
+ const keywordHits=journeyRules.filter(r=>new RegExp("\\b"+r.key+"\\b","i").test(cleaned));
+ const ranked=[...keywordHits].sort((a,b)=>b.rank-a.rank);
+ let selected=null, match=null;
+ for(const r of ranked){const m=cleaned.match(r.regex);if(m){selected=r;match=m;break}}
+ let answer="PLEASE GO ON.", captured="";
+ if(selected){captured=match[1]||"";answer=selected.template.replace("(1)",captured.toUpperCase())}
+ const tokenHTML=tokens.map(t=>`<span class="token ${keywordHits.some(r=>r.key.toLowerCase()===t.toLowerCase())?"keyword":""}">${esc(t)}</span>`).join("");
+ const hitHTML=ranked.length?ranked.map(r=>`<code>${r.key}</code> (priority ${r.rank})`).join(" · "):"No script keyword found.";
+ const steps=[
+  {title:"1. Receive the raw user sentence",summary:"The system receives a string of characters. At this point, it has not selected any rule.",body:`<div class="big">USER → “${esc(raw)}”</div><p><b>Input data:</b> <code>${esc(raw)}</code></p><p>The chatbot receives text. It does not receive the user's intention as a structured object.</p>`},
+  {title:"2. Normalize the text",summary:"Clean punctuation and repeated spaces so patterns can be checked consistently.",body:`<p><b>Operation:</b> trim leading/trailing spaces, replace punctuation with spaces, collapse repeated spaces.</p><div class="big">${esc(cleaned||"(empty input)")}</div><p><b>Why?</b> A hand-written pattern should not fail merely because a user typed a full stop or extra spaces.</p><p><b>Notice:</b> this demonstration keeps the original letter case; matching is case-insensitive.</p>`},
+  {title:"3. Tokenize the sentence",summary:"Split the normalized sentence into individual word tokens.",body:`<p><b>Token sequence:</b></p><div class="token-row">${tokenHTML||"(no tokens)"}</div><p>The tokens let the program check whether known keywords such as <code>I</code>, <code>MY</code>, <code>MOTHER</code>, or <code>UNHAPPY</code> occur.</p>`},
+  {title:"4. Search the keyword dictionary",summary:"Compare the sentence with the script's predefined keyword list.",body:`<p><b>Keyword hits:</b> ${hitHTML}</p><p>${ranked.length?"The sentence contains one or more words represented in the rule set.":"No listed keyword was found, so the engine will eventually use a fallback response."}</p><p>A keyword list is a hand-built part of the script. It is not a model learning vocabulary from data.</p>`},
+  {title:"5. Rank and select a candidate rule",summary:"If multiple keywords occur, the system tries higher-priority keywords first.",body:`${ranked.length?ranked.map((r,i)=>`<div class="rule-card ${selected===r?"selected":""}"><span class="rank">priority ${r.rank}</span><b>${i+1}. ${r.key}</b><p>${r.description}</p><p>${selected===r?"✓ Selected: its decomposition pattern matched.":"Candidate: checked before/after according to priority."}</p></div>`).join(""):"<p>No candidate rule exists for this input.</p>"}<p><b>Selected rule:</b> ${selected?`<code>${selected.key}</code> (priority ${selected.rank})`:"NONE / fallback"}</p>`},
+  {title:"6. Decompose: match a pattern and capture text",summary:"The selected rule checks the sentence structure and extracts a variable part.",body:selected?`<p><b>Pattern:</b> <code>${esc(selected.regex.source)}</code></p><p><b>Matched phrase:</b> <code>${esc(match[0])}</code></p><p><b>Captured group (1):</b></p><div class="token-row"><span class="token capture">${esc(captured||"(empty capture)")}</span></div><p>The pattern's parentheses define a captured group. The captured words can be reused in the response template.</p>`:`<p>No decomposition pattern matched. The system cannot build a response from a keyword rule, so it falls back to a generic response.</p>`},
+  {title:"7. Reassemble: fill a response template",summary:"Insert the captured words into a prewritten response template.",body:selected?`<p><b>Stored template:</b> <code>${esc(selected.template)}</code></p><p><b>Replace placeholder:</b> <code>(1)</code> → <code>${esc(captured.toUpperCase())}</code></p><div class="big">${esc(answer)}</div><p>This is template-based generation: the program selects and fills a sentence frame written by a person.</p>`:`<p>No template was selected. The fallback list supplies a generic conversational response.</p><div class="big">${answer}</div>`},
+  {title:"8. Send the final response to the user",summary:"The generated string is returned to the chat interface.",body:`<p><b>Final output:</b></p><div class="response-stage">${esc(answer)}</div><p><b>What happened?</b> The program followed a defined path: match conditions → select a rule → fill a template → return text.</p><p><b>What did not happen?</b> It did not understand the user's full life situation, reason like a human, or learn this reply from the conversation.</p>`}
+ ];
+ journeyState={steps,index:0,raw};
+ return journeyState;
+}
+function renderJourney(){
+ const {steps,index}=journeyState;
+ if(!steps.length)return;
+ $("journeyDetail").innerHTML=`<h3>${steps[index].title}</h3><p class="muted">${steps[index].summary}</p>${steps[index].body}`;
+ $("journeyCount").textContent=`Stage ${index+1} of ${steps.length}`;
+ $("journeyProgress").style.width=((index+1)/steps.length*100)+"%";
+ document.querySelectorAll(".journey-node .stage").forEach((el,i)=>{el.classList.toggle("active",i===index);el.classList.toggle("done",i<index)});
+ $("journeyPrev").disabled=index===0;
+ $("journeyNext").disabled=index===steps.length-1;
+}
+$("journeyStart").onclick=()=>{makeJourney($("journeyInput").value);renderJourney()};
+$("journeyPrev").onclick=()=>{journeyState.index=Math.max(0,journeyState.index-1);renderJourney()};
+$("journeyNext").onclick=()=>{journeyState.index=Math.min(journeyState.steps.length-1,journeyState.index+1);renderJourney()};
+$("journeyAll").onclick=()=>{if(!journeyState.steps.length)makeJourney($("journeyInput").value);journeyState.index=journeyState.steps.length-1;renderJourney()};
+makeJourney($("journeyInput").value);renderJourney();
+
+function checkQ(name,correct,id,explain){const picked=document.querySelector(`input[name="${name}"]:checked`);const d=$(id);if(!picked){d.className="feedback no";d.textContent="Select an answer first.";return}const ok=picked.value===correct;d.className="feedback "+(ok?"ok":"no");d.textContent=(ok?"Correct. ":"Not quite. ")+explain}
+const links=[...document.querySelectorAll("#nav a")];const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle("active",a.hash==="#"+e.target.id))}}),{rootMargin:"-15% 0px -70% 0px"});document.querySelectorAll("main section").forEach(s=>obs.observe(s));
+</script>
+<script>
+
+// Subject foundations: three small, inspectable rule-based prototypes.
+(function(){
+ const byId=id=>document.getElementById(id);
+ const morphRules=[
+  ["irregular",{"children":"child","mice":"mouse","men":"man","women":"woman","feet":"foot","teeth":"tooth"}],
+ ];
+ function analyzeMorph(word){
+  const w=word.trim().toLowerCase();
+  if(!w)return "Enter a word.";
+  const irregular=morphRules[0][1];
+  if(irregular[w])return `INPUT: ${w}\nRULE FIRED: irregular lexicon lookup\nLEMMA: ${irregular[w]}\nFEATURE: plural noun\nNOTE: stored exception; no suffix rule was used.`;
+  if(/[^aeiou]ies$/.test(w))return `INPUT: ${w}\nRULE FIRED: consonant + ies → consonant + y\nLEMMA: ${w.slice(0,-3)}y\nFEATURE: plural noun\nANALYSIS: stem + plural inflection`;
+  if(/(ches|shes|xes|zes|sses)$/.test(w))return `INPUT: ${w}\nRULE FIRED: remove -es\nLEMMA: ${w.slice(0,-2)}\nFEATURE: plural noun`;
+  if(/s$/.test(w)&&!/(ss|us|is)$/.test(w))return `INPUT: ${w}\nRULE FIRED: remove final -s\nLEMMA: ${w.slice(0,-1)}\nFEATURE: likely plural noun\nCAUTION: English has exceptions; context may be needed.`;
+  return `INPUT: ${w}\nNO PLURAL RULE MATCHED\nPossible analysis: base form or a word requiring a richer lexicon.\nThe rule-based system does not guess beyond its stored knowledge.`;
+ }
+ byId("morphRun").addEventListener("click",()=>byId("morphOutput").textContent=analyzeMorph(byId("morphInput").value));
+ byId("morphInput").addEventListener("keydown",e=>{if(e.key==="Enter")byId("morphRun").click()});
+
+ function cfgParse(sentence){
+  const toks=sentence.toLowerCase().trim().replace(/[.!?]/g,"").split(/\s+/).filter(Boolean);
+  const det=["the","a"], nouns=["student","book"], verbs=["reads","sleeps"];
+  const leaf=(tag,w)=>`(${tag} ${w})`;
+  if(toks.length===3 && det.includes(toks[0])&&nouns.includes(toks[1])&&verbs.includes(toks[2])){
+   return `INPUT TOKENS: ${toks.join(" | ")}\nRULES USED:\nS → NP VP\nNP → Det N\nVP → V\nDet → ${toks[0]}\nN → ${toks[1]}\nV → ${toks[2]}\n\nPARSE TREE:\n(S\n  (NP ${leaf("Det",toks[0])} ${leaf("N",toks[1])})\n  (VP ${leaf("V",toks[2])}))\n\nRESULT: ACCEPTED by this grammar.`;
+  }
+  if(toks.length===5 && det.includes(toks[0])&&nouns.includes(toks[1])&&verbs.includes(toks[2])&&det.includes(toks[3])&&nouns.includes(toks[4])){
+   return `INPUT TOKENS: ${toks.join(" | ")}\nRULES USED:\nS → NP VP\nNP → Det N\nVP → V NP\nDet → ${toks[0]} / ${toks[3]}\nN → ${toks[1]} / ${toks[4]}\nV → ${toks[2]}\n\nPARSE TREE:\n(S\n  (NP ${leaf("Det",toks[0])} ${leaf("N",toks[1])})\n  (VP ${leaf("V",toks[2])}\n      (NP ${leaf("Det",toks[3])} ${leaf("N",toks[4])})))\n\nRESULT: ACCEPTED by this grammar.`;
+  }
+  return `INPUT TOKENS: ${toks.join(" | ")||"(none)"}\nRESULT: NOT ACCEPTED by this miniature grammar.\n\nWHY?\nThe grammar only knows:\nS → NP VP\nNP → Det N\nVP → V NP | V\nDet → the | a\nN → student | book\nV → reads | sleeps\n\nA real parser may use a much larger grammar, lexical features, ambiguity handling, and semantic constraints.`;
+ }
+ byId("cfgRun").addEventListener("click",()=>byId("cfgOutput").textContent=cfgParse(byId("cfgInputProto").value));
+ byId("cfgInputProto").addEventListener("keydown",e=>{if(e.key==="Enter")byId("cfgRun").click()});
+
+ function agreementCheck(s){
+  const t=s.toLowerCase().trim().replace(/[.!?]/g,"").split(/\s+/);
+  const out=[];
+  if(/\b(these|those)\s+\w+\b/.test(s.toLowerCase())){
+   const m=s.toLowerCase().match(/\b(these|those)\s+(\w+)\b/);
+   if(m&&!m[2].endsWith("s"))out.push(`RULE 1: plural demonstrative "${m[1]}" usually requires a plural noun. Candidate correction: "${m[1]} ${m[2]}s".`);
+  }
+  if(t.length>=3 && /\b(they|we|these|those|students|boys|girls)\b/.test(t[0]) && /\b(is|was|has)\b/.test(t[1])){
+   out.push(`RULE 2: plural subject "${t[0]}" conflicts with singular verb "${t[1]}". Consider are / were / have.`);
+  }
+  if(t.length>=3 && /\b(he|she|it|student|boy|girl|the student)\b/.test(t[0]) && /\b(are|were|have)\b/.test(t[1])){
+   out.push(`RULE 3: singular subject "${t[0]}" may conflict with plural verb "${t[1]}". Consider is / was / has.`);
+  }
+  if(!out.length)out.push("No listed agreement rule was triggered. This does not prove the sentence is grammatically correct; it only means these few rules found no issue.");
+  return `INPUT: ${s}\n\nRULE CHECKS:\n${out.map((x,i)=>`${i+1}. ${x}`).join("\n")}\n\nLIMITATION: this is a small pattern checker, not a complete grammar checker.`;
+ }
+ byId("agreeRun").addEventListener("click",()=>byId("agreeOutput").textContent=agreementCheck(byId("agreeInput").value));
+ byId("agreeInput").addEventListener("keydown",e=>{if(e.key==="Enter")byId("agreeRun").click()});
+ byId("morphRun").click();byId("cfgRun").click();byId("agreeRun").click();
+})();
+
+
+// Deep linguistic-analysis lab: compact lexicon + contextual rules + CFG + semantic constraints.
+function runMiniPOS(raw){
+ const words=raw.toLowerCase().replace(/[^a-z\s']/g,' ').trim().split(/\s+/).filter(Boolean);
+ const lex={the:['DET'],a:['DET'],an:['DET'],i:['PRON'],you:['PRON'],they:['PRON'],he:['PRON'],she:['PRON'],student:['NOUN'],students:['NOUN'],book:['NOUN','VERB'],books:['NOUN','VERB'],ticket:['NOUN'],room:['NOUN'],interesting:['ADJ'],is:['AUX','VERB'],are:['AUX','VERB'],reads:['VERB'],read:['VERB','NOUN'],eat:['VERB'],eats:['VERB'],apple:['NOUN'],apples:['NOUN'],watch:['NOUN','VERB'],television:['NOUN'],expensive:['ADJ'],quickly:['ADV']};
+ const tags=words.map((w,i)=>{let opts=lex[w]||[];let tag='UNKNOWN',why='Not found in this miniature lexicon';
+  if(opts.length===1){tag=opts[0];why='Lexicon entry';}
+  else if(w==='book'||w==='watch'||w==='read'){
+   if(i>0 && ['a','an','the','my','your'].includes(words[i-1])){tag='NOUN';why='Context rule: after a determiner/possessive, prefer a noun';}
+   else if(i>0 && ['i','you','they','we','he','she'].includes(words[i-1])){tag='VERB';why='Context rule: after a subject pronoun, prefer a verb';}
+   else if(i>0 && ['is','are','was','were'].includes(words[i-1])){tag='NOUN';why='Context rule: after a copula, this position can take a noun phrase';}
+   else {tag=opts[0];why='Ambiguous: default lexicon order used';}
+  } else if(opts.length>1){tag=opts[0];why='Ambiguous: miniature default rule';}
+  return {w,tag,why,opts};
+ });
+ return tags;
+}
+function renderPOS(){const x=runMiniPOS($('posInput').value);$('posOutput').textContent=x.map((t,i)=>`${i+1}. ${t.w.padEnd(14)} → ${t.tag.padEnd(8)} | ${t.why}${t.opts.length>1?' | possible: '+t.opts.join('/') : ''}`).join('\n')+'\n\nNotice: POS is assigned to a word occurrence in context, not permanently to the spelling.';}
+$('posRun').onclick=renderPOS;$('posExample1').onclick=()=>{$('posInput').value='The book is interesting';renderPOS()};$('posExample2').onclick=()=>{$('posInput').value='I book a ticket';renderPOS()};
+function deepParse(raw){
+ const w=raw.toLowerCase().replace(/[.!?,]/g,'').trim().split(/\s+/).filter(Boolean);
+ const det=['the','a','an'], pron=['i','you','they'], nouns=['student','students','book','books','apple','apples','ticket','tickets'], verbs=['read','reads','eat','eats','book'];
+ let i=0;function NP(){let start=i;if(i<w.length&&det.includes(w[i]))i++;if(i<w.length&&pron.includes(w[i])){let z=w[i++];return `(NP (PRON ${z}))`;}if(i<w.length&&nouns.includes(w[i])){let n=w[i++];return `(NP ${start<i-1?`(DET ${w[start]}) `:''}(N ${n}))`;}i=start;return null;}
+ function VP(){let start=i;if(i<w.length&&verbs.includes(w[i])){let v=w[i++], obj=NP();if(obj)return `(VP (V ${v}) ${obj})`;return `(VP (V ${v}))`;}i=start;return null;}
+ let np=NP(),vp=np?VP():null;if(np&&vp&&i===w.length)return {ok:true,tree:`(S\n  ${np}\n  ${vp}\n)`,tokens:w};
+ return {ok:false,tree:`No complete parse found.\nStopped near token ${i+1}: ${w[i]||'(end of input)'}\nTokens: ${w.join(' | ')}\n\nExpected pattern: S → NP VP; NP → DET N | PRON; VP → V NP | V.`,tokens:w};
+}
+function renderDeepCFG(){const r=deepParse($('cfgDeepInput').value);$('cfgDeepOutput').textContent=r.ok?'ACCEPTED BY THIS GRAMMAR\n\n'+r.tree+'\nDerivation:\nS → NP VP\nNP → DET N (or PRON)\nVP → V NP (or V)\n\nAll input tokens were consumed.': 'NOT ACCEPTED BY THIS GRAMMAR\n\n'+r.tree;}
+$('cfgDeepRun').onclick=renderDeepCFG;$('cfgDeepValid').onclick=()=>{$('cfgDeepInput').value='The students eat apples';renderDeepCFG()};$('cfgDeepInvalid').onclick=()=>{$('cfgDeepInput').value='Student the reads book a';renderDeepCFG()};
+const semCases={
+ boyApple:{sentence:'The boy eats an apple.',agent:'boy',verb:'eat',theme:'apple',agentClass:'animate',themeClass:'food',checks:['Agent rule: eat normally expects an animate participant → PASS','Theme rule: eat normally expects an edible object → PASS']},
+ stoneApple:{sentence:'The stone eats an apple.',agent:'stone',verb:'eat',theme:'apple',agentClass:'inanimate',themeClass:'food',checks:['Agent rule: eat normally expects an animate participant → WARNING: stone is inanimate','Theme rule: apple is food → PASS']},
+ boyStone:{sentence:'The boy eats a stone.',agent:'boy',verb:'eat',theme:'stone',agentClass:'animate',themeClass:'inanimate',checks:['Agent rule: boy is animate → PASS','Theme rule: eat normally expects an edible object → WARNING: stone is not normally edible']},
+ studentBook:{sentence:'The student reads a book.',agent:'student',verb:'read',theme:'book',agentClass:'animate',themeClass:'readable',checks:['Agent rule: read expects a reader → PASS','Theme rule: read expects readable text/material → PASS']}
+};
+$('semRun').onclick=()=>{const c=semCases[$('semInput').value];$('semOutput').textContent=`Sentence: ${c.sentence}\n\nSemantic frame:\nAGENT = ${c.agent} (${c.agentClass})\nPREDICATE = ${c.verb}\nTHEME / OBJECT = ${c.theme} (${c.themeClass})\n\nRule checks:\n- ${c.checks.join('\n- ')}\n\nInterpretation: these are hand-written lexical class and selectional-preference checks. A warning indicates an unusual combination, not a proof that the sentence is impossible or false.`};
+renderPOS();renderDeepCFG();$('semRun').click();
+
+</script>
+</body>
+</html>
